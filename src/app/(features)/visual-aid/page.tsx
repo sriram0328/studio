@@ -1,0 +1,132 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import Image from "next/image";
+import { generateVisualAid } from "@/ai/flows/visual-aid-generator";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Download } from "lucide-react";
+
+const formSchema = z.object({
+  prompt: z.string().min(5, "Prompt must be at least 5 characters long."),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export default function VisualAidPage() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      prompt: "",
+    },
+  });
+
+  const onSubmit = async (data: FormValues) => {
+    setIsLoading(true);
+    setImageUrl(null);
+    try {
+      const result = await generateVisualAid(data);
+      setImageUrl(result.mediaUrl);
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to generate visual aid. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <Card>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardHeader>
+              <CardTitle className="font-headline">Visual Aid Generator</CardTitle>
+              <CardDescription>
+                Generate a blackboard-friendly sketch from a text prompt.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FormField
+                control={form.control}
+                name="prompt"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Visual Aid Prompt</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., Draw the water cycle"
+                        {...field}
+                        disabled={isLoading}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Generate Sketch
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+      
+      <Card>
+          <CardHeader>
+            <CardTitle className="font-headline">Generated Visual</CardTitle>
+            <CardDescription>Your generated sketch will appear below.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center justify-center bg-muted/50 aspect-square rounded-lg p-4">
+            {isLoading && <Loader2 className="h-8 w-8 animate-spin text-primary" />}
+            {!isLoading && imageUrl && (
+                <Image
+                    src={imageUrl}
+                    alt="Generated visual aid"
+                    width={512}
+                    height={512}
+                    className="rounded-lg object-contain"
+                />
+            )}
+            {!isLoading && !imageUrl && (
+                <p className="text-muted-foreground">Your sketch will appear here.</p>
+            )}
+          </CardContent>
+          {imageUrl && (
+            <CardFooter>
+                <Button variant="outline" asChild>
+                    <a href={imageUrl} download="sahayak-ai-visual.png">
+                        <Download className="mr-2 h-4 w-4" />
+                        Download
+                    </a>
+                </Button>
+            </CardFooter>
+          )}
+      </Card>
+    </div>
+  );
+}

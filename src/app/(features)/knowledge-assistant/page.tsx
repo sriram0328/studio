@@ -1,0 +1,158 @@
+"use client";
+
+import { useState, useRef, useEffect, type UIEvent } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { knowledgeAssistant } from "@/ai/flows/knowledge-assistant";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Send, User, Sparkles } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
+
+const formSchema = z.object({
+  question: z.string().min(1, "Question cannot be empty."),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export default function KnowledgeAssistantPage() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const { toast } = useToast();
+  const viewportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (viewportRef.current) {
+      viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      question: "",
+    },
+  });
+
+  const onSubmit = async (data: FormValues) => {
+    const userMessage: Message = { role: "user", content: data.question };
+    setMessages((prev) => [...prev, userMessage]);
+    form.reset();
+    setIsLoading(true);
+
+    try {
+      // For this feature, language is hardcoded as English for simplicity
+      const result = await knowledgeAssistant({
+        question: data.question,
+        language: "English",
+      });
+      const assistantMessage: Message = { role: "assistant", content: result.answer };
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to get an answer. Please try again.",
+      });
+      setMessages((prev) => prev.slice(0, -1)); // Remove user message on error
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-10rem)] max-h-[700px] bg-card border rounded-lg shadow-sm">
+      <div className="p-4 border-b">
+          <h1 className="text-xl font-bold font-headline">Knowledge Assistant</h1>
+          <p className="text-sm text-muted-foreground">Ask a question and get a simple answer with an analogy.</p>
+      </div>
+      <ScrollArea className="flex-1 p-4" viewportRef={viewportRef}>
+        <div className="space-y-6">
+          {messages.length === 0 && !isLoading && (
+            <div className="text-center text-muted-foreground pt-16">
+              No messages yet. Start by asking a question below.
+            </div>
+          )}
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={cn(
+                "flex items-start gap-4 w-full",
+                message.role === "user" ? "justify-end" : "justify-start"
+              )}
+            >
+              {message.role === "assistant" && (
+                <Avatar className="w-8 h-8">
+                  <AvatarFallback className="bg-primary text-primary-foreground">
+                    <Sparkles className="w-5 h-5" />
+                  </AvatarFallback>
+                </Avatar>
+              )}
+              <div
+                className={cn(
+                  "max-w-[80%] p-3 rounded-lg",
+                  message.role === "user"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted"
+                )}
+              >
+                <p className="whitespace-pre-wrap text-sm">{message.content}</p>
+              </div>
+              {message.role === "user" && (
+                <Avatar className="w-8 h-8">
+                  <AvatarFallback>
+                    <User className="w-5 h-5" />
+                  </AvatarFallback>
+                </Avatar>
+              )}
+            </div>
+          ))}
+          {isLoading && (
+             <div className="flex items-start gap-4 justify-start">
+                <Avatar className="w-8 h-8">
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                        <Sparkles className="w-5 h-5" />
+                    </AvatarFallback>
+                </Avatar>
+                <div className="max-w-md p-3 rounded-lg bg-muted">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                </div>
+            </div>
+          )}
+        </div>
+      </ScrollArea>
+      <div className="p-4 border-t bg-background/80 backdrop-blur-sm">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-2">
+            <FormField
+              control={form.control}
+              name="question"
+              render={({ field }) => (
+                <FormItem className="flex-1">
+                  <FormControl>
+                    <Input placeholder="e.g., Why is the sky blue?" {...field} disabled={isLoading} autoComplete="off" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" disabled={isLoading} size="icon" aria-label="Send message">
+              <Send className="w-4 h-4" />
+            </Button>
+          </form>
+        </Form>
+      </div>
+    </div>
+  );
+}

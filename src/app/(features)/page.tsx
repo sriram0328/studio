@@ -1,0 +1,106 @@
+import Link from 'next/link';
+import {
+  ArrowRight,
+  BookText,
+  BotMessageSquare,
+  FileImage,
+  LayoutGrid,
+  ListTodo,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+
+const features = [
+  {
+    title: 'Hyperlocal Content',
+    description: 'Generate culturally relevant stories in local languages.',
+    href: '/hyperlocal-content',
+    icon: <BookText className="w-8 h-8 text-primary" />,
+    cta: 'Create Content',
+  },
+  {
+    title: 'Differentiated Worksheets',
+    description: 'Create worksheets for all skill levels from a textbook photo.',
+    href: '/differentiated-worksheets',
+    icon: <LayoutGrid className="w-8 h-8 text-primary" />,
+    cta: 'Generate Worksheets',
+  },
+  {
+    title: 'Knowledge Assistant',
+    description: 'Get simple answers to complex questions with analogies.',
+    href: '/knowledge-assistant',
+    icon: <BotMessageSquare className="w-8 h-8 text-primary" />,
+    cta: 'Ask a Question',
+  },
+  {
+    title: 'Visual Aids',
+    description: 'Generate blackboard-friendly sketches for any topic.',
+    href: '/visual-aid',
+    icon: <FileImage className="w-8 h-8 text-primary" />,
+    cta: 'Create Visuals',
+  },
+  {
+    title: 'Lesson Planner',
+    description: 'Automatically create weekly lesson plans from your syllabus.',
+    href: '/lesson-planner',
+    icon: <ListTodo className="w-8 h-8 text-primary" />,
+    cta: 'Plan Lessons',
+  },
+];
+
+export default function DashboardPage() {
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold tracking-tighter font-headline md:text-4xl">
+          Welcome, Teacher!
+        </h1>
+        <p className="text-muted-foreground">
+          Your AI teaching partner is ready to help. Select a tool to get started.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {features.map((feature) => (
+          <Card key={feature.title} className="flex flex-col transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg">
+            <CardHeader className="flex flex-row items-start gap-4">
+                {feature.icon}
+                <div className="grid gap-1">
+                    <CardTitle className="font-headline">{feature.title}</CardTitle>
+                    <CardDescription>{feature.description}</CardDescription>
+                </div>
+            </CardHeader>
+            <CardFooter className="flex items-end justify-end flex-grow mt-auto">
+              <Button asChild variant="ghost" className="text-primary hover:text-primary">
+                <Link href={feature.href}>
+                  {feature.cta}
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+        <Card className="flex flex-col items-center justify-center p-6 text-center border-dashed md:col-span-2 lg:col-span-1">
+            <CardHeader>
+                <CardTitle className="font-headline">More Tools Coming Soon</CardTitle>
+                <CardDescription>
+                    We're working on Audio Assessments and Gamified Learning!
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="p-4 rounded-full bg-secondary">
+                    <ArrowRight className="w-8 h-8 text-muted-foreground" />
+                </div>
+            </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,130 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { generateLessonPlan } from "@/ai/flows/auto-lesson-planner";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const formSchema = z.object({
+  weeklySyllabus: z.string().min(20, "Syllabus must be at least 20 characters long."),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export default function LessonPlannerPage() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [lessonPlan, setLessonPlan] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      weeklySyllabus: "",
+    },
+  });
+
+  const onSubmit = async (data: FormValues) => {
+    setIsLoading(true);
+    setLessonPlan(null);
+    try {
+      const result = await generateLessonPlan(data);
+      setLessonPlan(result.lessonPlan);
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to generate lesson plan. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <Card>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardHeader>
+              <CardTitle className="font-headline">Auto Lesson Planner</CardTitle>
+              <CardDescription>
+                Enter your weekly syllabus to generate a detailed lesson plan.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FormField
+                control={form.control}
+                name="weeklySyllabus"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Weekly Syllabus</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., Monday: Chapter 1 - The Solar System, Tuesday: Chapter 2 - Our Planet Earth..."
+                        rows={6}
+                        {...field}
+                        disabled={isLoading}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Generate Plan
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+
+      <Card className="min-h-[300px]">
+        <CardHeader>
+            <CardTitle className="font-headline">Generated Lesson Plan</CardTitle>
+            <CardDescription>Your plan will appear here once generated.</CardDescription>
+        </CardHeader>
+        <CardContent>
+        {isLoading && (
+            <div className="space-y-3 p-4">
+                <Skeleton className="h-5 w-1/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-5 w-1/2 mt-4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+            </div>
+        )}
+        {!isLoading && lessonPlan && (
+            <div className="whitespace-pre-wrap text-sm p-4 bg-muted rounded-lg">
+                {lessonPlan}
+            </div>
+        )}
+        {!isLoading && !lessonPlan && (
+            <div className="flex items-center justify-center h-48 text-center text-muted-foreground">
+              <p>Waiting for syllabus input...</p>
+            </div>
+        )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

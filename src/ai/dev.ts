@@ -1,1 +1,8 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/differentiated-worksheet-generator.ts';
+import '@/ai/flows/hyperlocal-content-generator.ts';
+import '@/ai/flows/auto-lesson-planner.ts';
+import '@/ai/flows/visual-aid-generator.ts';
+import '@/ai/flows/knowledge-assistant.ts';
