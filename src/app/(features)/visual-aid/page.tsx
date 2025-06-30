@@ -18,7 +18,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Download } from "lucide-react";
+import { Loader2, Download, Mic, MicOff } from "lucide-react";
+import { useSpeechToText } from "@/hooks/use-speech-to-text";
 
 const formSchema = z.object({
   prompt: z.string().min(5, "Prompt must be at least 5 characters long."),
@@ -30,6 +31,7 @@ export default function VisualAidPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const { toast } = useToast();
+  const [isListening, setIsListening] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -37,6 +39,22 @@ export default function VisualAidPage() {
       prompt: "",
     },
   });
+
+  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
+    onTranscript: (transcript) => {
+      form.setValue("prompt", transcript, { shouldValidate: true });
+    },
+    onListen: setIsListening,
+  });
+
+  const handleListenClick = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      form.setValue("prompt", "");
+      startListening();
+    }
+  };
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
@@ -75,11 +93,33 @@ export default function VisualAidPage() {
                   <FormItem>
                     <FormLabel>Visual Aid Prompt</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="e.g., Draw the water cycle"
-                        {...field}
-                        disabled={isLoading}
-                      />
+                      <div className="relative">
+                        <Input
+                          placeholder="e.g., Draw the water cycle. Or, click the mic to speak."
+                          {...field}
+                          disabled={isLoading || isListening}
+                          className={hasRecognitionSupport ? "pr-10" : ""}
+                        />
+                        {hasRecognitionSupport && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                            onClick={handleListenClick}
+                            disabled={isLoading}
+                          >
+                            {isListening ? (
+                              <MicOff className="h-4 w-4 text-destructive" />
+                            ) : (
+                              <Mic className="h-4 w-4" />
+                            )}
+                            <span className="sr-only">
+                              {isListening ? "Stop listening" : "Start listening"}
+                            </span>
+                          </Button>
+                        )}
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -87,7 +127,7 @@ export default function VisualAidPage() {
               />
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading || isListening}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Generate Sketch
               </Button>

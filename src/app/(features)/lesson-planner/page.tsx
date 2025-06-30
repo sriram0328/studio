@@ -17,8 +17,9 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Mic, MicOff } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSpeechToText } from "@/hooks/use-speech-to-text";
 
 const formSchema = z.object({
   weeklySyllabus: z.string().min(20, "Syllabus must be at least 20 characters long."),
@@ -30,6 +31,7 @@ export default function LessonPlannerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [lessonPlan, setLessonPlan] = useState<string | null>(null);
   const { toast } = useToast();
+  const [isListening, setIsListening] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -37,6 +39,22 @@ export default function LessonPlannerPage() {
       weeklySyllabus: "",
     },
   });
+
+  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
+    onTranscript: (transcript) => {
+      form.setValue("weeklySyllabus", transcript, { shouldValidate: true });
+    },
+    onListen: setIsListening,
+  });
+
+  const handleListenClick = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      form.setValue("weeklySyllabus", "");
+      startListening();
+    }
+  };
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
@@ -75,12 +93,33 @@ export default function LessonPlannerPage() {
                   <FormItem>
                     <FormLabel>Weekly Syllabus</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="e.g., Monday: Chapter 1 - The Solar System, Tuesday: Chapter 2 - Our Planet Earth..."
-                        rows={6}
-                        {...field}
-                        disabled={isLoading}
-                      />
+                      <div className="relative">
+                        <Textarea
+                          placeholder="e.g., Monday: Chapter 1 - The Solar System... Or, click the mic to speak."
+                          rows={6}
+                          {...field}
+                          disabled={isLoading || isListening}
+                        />
+                        {hasRecognitionSupport && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute bottom-2 right-2"
+                            onClick={handleListenClick}
+                            disabled={isLoading}
+                          >
+                            {isListening ? (
+                              <MicOff className="h-4 w-4 text-destructive" />
+                            ) : (
+                              <Mic className="h-4 w-4" />
+                            )}
+                            <span className="sr-only">
+                              {isListening ? "Stop listening" : "Start listening"}
+                            </span>
+                          </Button>
+                        )}
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -88,7 +127,7 @@ export default function LessonPlannerPage() {
               />
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading || isListening}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Generate Plan
               </Button>

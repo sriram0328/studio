@@ -24,8 +24,9 @@ import {
 } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Mic, MicOff } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSpeechToText } from "@/hooks/use-speech-to-text";
 
 const formSchema = z.object({
   prompt: z.string().min(10, "Prompt must be at least 10 characters long."),
@@ -38,6 +39,7 @@ export default function HyperlocalContentPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [story, setStory] = useState<string | null>(null);
   const { toast } = useToast();
+  const [isListening, setIsListening] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -45,6 +47,22 @@ export default function HyperlocalContentPage() {
       prompt: "",
     },
   });
+
+  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
+    onTranscript: (transcript) => {
+      form.setValue("prompt", transcript, { shouldValidate: true });
+    },
+    onListen: setIsListening,
+  });
+
+  const handleListenClick = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      form.setValue("prompt", "");
+      startListening();
+    }
+  };
 
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
@@ -83,12 +101,33 @@ export default function HyperlocalContentPage() {
                   <FormItem>
                     <FormLabel>Story Prompt</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="e.g., A story about a clever fox and a foolish crow in a village in Punjab."
-                        {...field}
-                        disabled={isLoading}
-                        rows={4}
-                      />
+                      <div className="relative">
+                        <Textarea
+                          placeholder="e.g., A story about a clever fox and a foolish crow... Or, click the mic to speak."
+                          {...field}
+                          disabled={isLoading || isListening}
+                          rows={4}
+                        />
+                        {hasRecognitionSupport && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute bottom-2 right-2"
+                            onClick={handleListenClick}
+                            disabled={isLoading}
+                          >
+                            {isListening ? (
+                              <MicOff className="h-4 w-4 text-destructive" />
+                            ) : (
+                              <Mic className="h-4 w-4" />
+                            )}
+                            <span className="sr-only">
+                              {isListening ? "Stop listening" : "Start listening"}
+                            </span>
+                          </Button>
+                        )}
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -100,7 +139,7 @@ export default function HyperlocalContentPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Language</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading || isListening}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a language" />
@@ -120,7 +159,7 @@ export default function HyperlocalContentPage() {
               />
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading || isListening}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Generate Story
               </Button>

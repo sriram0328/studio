@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, User, Sparkles } from "lucide-react";
+import { Loader2, Send, User, Sparkles, Mic, MicOff } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { useSpeechToText } from "@/hooks/use-speech-to-text";
 
 const formSchema = z.object({
   question: z.string().min(1, "Question cannot be empty."),
@@ -30,6 +31,7 @@ export default function KnowledgeAssistantPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const { toast } = useToast();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const [isListening, setIsListening] = useState(false);
 
   useEffect(() => {
     if (viewportRef.current) {
@@ -43,6 +45,22 @@ export default function KnowledgeAssistantPage() {
       question: "",
     },
   });
+
+  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
+    onTranscript: (transcript) => {
+      form.setValue("question", transcript, { shouldValidate: true });
+    },
+    onListen: setIsListening,
+  });
+
+  const handleListenClick = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      form.setValue("question", "");
+      startListening();
+    }
+  };
 
   const onSubmit = async (data: FormValues) => {
     const userMessage: Message = { role: "user", content: data.question };
@@ -141,13 +159,40 @@ export default function KnowledgeAssistantPage() {
               render={({ field }) => (
                 <FormItem className="flex-1">
                   <FormControl>
-                    <Input placeholder="e.g., Why is the sky blue?" {...field} disabled={isLoading} autoComplete="off" />
+                    <div className="relative w-full">
+                      <Input
+                        placeholder="e.g., Why is the sky blue?"
+                        {...field}
+                        disabled={isLoading || isListening}
+                        autoComplete="off"
+                        className={hasRecognitionSupport ? "pr-10" : ""}
+                      />
+                      {hasRecognitionSupport && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                          onClick={handleListenClick}
+                          disabled={isLoading}
+                        >
+                          {isListening ? (
+                            <MicOff className="h-4 w-4 text-destructive" />
+                          ) : (
+                            <Mic className="h-4 w-4" />
+                          )}
+                          <span className="sr-only">
+                            {isListening ? "Stop listening" : "Start listening"}
+                          </span>
+                        </Button>
+                      )}
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" disabled={isLoading} size="icon" aria-label="Send message">
+            <Button type="submit" disabled={isLoading || isListening} size="icon" aria-label="Send message">
               <Send className="w-4 h-4" />
             </Button>
           </form>
