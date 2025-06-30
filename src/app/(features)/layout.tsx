@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeft,
   BookText,
   BotMessageSquare,
   FileImage,
@@ -76,8 +77,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b md:justify-end">
-            <SidebarTrigger className="md:hidden" />
+        <header className="flex items-center justify-between p-4 border-b">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="md:hidden" />
+              {pathname !== '/' && (
+                  <Button variant="outline" size="sm" asChild>
+                      <Link href="/">
+                          <ArrowLeft className="mr-2 h-4 w-4" />
+                          Back to Dashboard
+                      </Link>
+                  </Button>
+              )}
+            </div>
         </header>
         <main className="p-4 bg-background lg:p-6">{children}</main>
       </SidebarInset>
