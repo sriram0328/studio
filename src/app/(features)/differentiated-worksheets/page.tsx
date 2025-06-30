@@ -52,39 +52,41 @@ export default function DifferentiatedWorksheetsPage() {
     setIsLoading(true);
     setWorksheet(null);
 
-    const file = data.image[0];
-    const reader = new FileReader();
+    setTimeout(() => {
+      const file = data.image[0];
+      const reader = new FileReader();
     
-    reader.onload = async () => {
-      try {
-        const dataUri = reader.result as string;
-        const result = await generateDifferentiatedWorksheets({
-          textbookPagePhotoDataUri: dataUri,
-        });
-        setWorksheet(result);
-      } catch (error) {
-        console.error(error);
+      reader.onload = async () => {
+        try {
+          const dataUri = reader.result as string;
+          const result = await generateDifferentiatedWorksheets({
+            textbookPagePhotoDataUri: dataUri,
+          });
+          setWorksheet(result);
+        } catch (error) {
+          console.error(error);
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to generate worksheets. Please try again.",
+          });
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      reader.onerror = (error) => {
+        console.error("Error reading file:", error);
         toast({
           variant: "destructive",
           title: "Error",
-          description: "Failed to generate worksheets. Please try again.",
+          description: "Failed to read the image file.",
         });
-      } finally {
         setIsLoading(false);
-      }
-    };
+      };
 
-    reader.onerror = (error) => {
-      console.error("Error reading file:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to read the image file.",
-      });
-      setIsLoading(false);
-    };
-
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    }, 0);
   };
 
   return (

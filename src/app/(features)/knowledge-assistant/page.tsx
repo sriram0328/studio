@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useEffect, type UIEvent } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -23,6 +23,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 type Message = {
+  id: string;
   role: "user" | "assistant";
   content: string;
 };
@@ -63,31 +64,34 @@ export default function KnowledgeAssistantPage() {
     }
   };
 
-  const onSubmit = async (data: FormValues) => {
-    const userMessage: Message = { role: "user", content: data.question };
+  const onSubmit = (data: FormValues) => {
+    const userMessageId = crypto.randomUUID();
+    const userMessage: Message = { id: userMessageId, role: "user", content: data.question };
     setMessages((prev) => [...prev, userMessage]);
     form.reset();
     setIsLoading(true);
 
-    try {
-      // For this feature, language is hardcoded as English for simplicity
-      const result = await knowledgeAssistant({
-        question: data.question,
-        language: "English",
-      });
-      const assistantMessage: Message = { role: "assistant", content: result.answer };
-      setMessages((prev) => [...prev, assistantMessage]);
-    } catch (error) {
-      console.error(error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to get an answer. Please try again.",
-      });
-      setMessages((prev) => prev.slice(0, -1)); // Remove user message on error
-    } finally {
-      setIsLoading(false);
-    }
+    setTimeout(async () => {
+      try {
+        // For this feature, language is hardcoded as English for simplicity
+        const result = await knowledgeAssistant({
+          question: data.question,
+          language: "English",
+        });
+        const assistantMessage: Message = { id: crypto.randomUUID(), role: "assistant", content: result.answer };
+        setMessages((prev) => [...prev, assistantMessage]);
+      } catch (error) {
+        console.error(error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to get an answer. Please try again.",
+        });
+        setMessages((prev) => prev.filter((msg) => msg.id !== userMessageId)); // Remove user message on error
+      } finally {
+        setIsLoading(false);
+      }
+    }, 0);
   };
 
   return (
@@ -103,9 +107,9 @@ export default function KnowledgeAssistantPage() {
               No messages yet. Start by asking a question below.
             </div>
           )}
-          {messages.map((message, index) => (
+          {messages.map((message) => (
             <div
-              key={index}
+              key={message.id}
               className={cn(
                 "flex items-start gap-4 w-full",
                 message.role === "user" ? "justify-end" : "justify-start"

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -57,22 +57,24 @@ export default function LessonPlannerPage() {
     }
   };
 
-  const onSubmit = async (data: FormValues) => {
+  const onSubmit = (data: FormValues) => {
     setIsLoading(true);
     setLessonPlan(null);
-    try {
-      const result = await generateLessonPlan(data);
-      setLessonPlan(result.lessonPlan);
-    } catch (error) {
-      console.error(error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to generate lesson plan. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    setTimeout(async () => {
+      try {
+        const result = await generateLessonPlan(data);
+        setLessonPlan(result.lessonPlan);
+      } catch (error) {
+        console.error(error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to generate lesson plan. Please try again.",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }, 0);
   };
 
   return (
