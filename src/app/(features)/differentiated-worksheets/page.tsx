@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -115,8 +116,14 @@ export default function DifferentiatedWorksheetsPage() {
           </CardContent>
           <CardFooter>
             <Button type="submit" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Generate Worksheets
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                "Generate Worksheets"
+              )}
             </Button>
           </CardFooter>
         </form>

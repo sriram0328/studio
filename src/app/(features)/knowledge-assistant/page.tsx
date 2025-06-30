@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, type UIEvent } from "react";
@@ -193,7 +194,11 @@ export default function KnowledgeAssistantPage() {
               )}
             />
             <Button type="submit" disabled={isLoading || isListening} size="icon" aria-label="Send message">
-              <Send className="w-4 h-4" />
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
             </Button>
           </form>
         </Form>
