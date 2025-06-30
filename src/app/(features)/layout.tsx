@@ -78,7 +78,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex items-center justify-between p-4 border-b md:justify-end">
             <SidebarTrigger className="md:hidden" />
-            <Button variant="outline">Upgrade Plan</Button>
         </header>
         <main className="p-4 bg-background lg:p-6">{children}</main>
       </SidebarInset>
