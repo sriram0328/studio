@@ -12,6 +12,7 @@ type UseSpeechToTextProps = {
 };
 
 export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps) {
+  const [hasRecognitionSupport, setHasRecognitionSupport] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   // Initialize SpeechRecognition API
@@ -21,9 +22,11 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognitionAPI) {
       console.warn('Speech recognition not supported in this browser.');
+      setHasRecognitionSupport(false);
       return;
     }
 
+    setHasRecognitionSupport(true);
     const recognition = new SpeechRecognitionAPI();
     recognition.continuous = true;
     recognition.interimResults = true;
@@ -67,11 +70,6 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
       recognitionRef.current.stop();
     }
   }, []);
-
-  const hasRecognitionSupport = !!(
-    typeof window !== 'undefined' &&
-    (window.SpeechRecognition || window.webkitSpeechRecognition)
-  );
 
   return {
     startListening,
