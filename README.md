@@ -38,7 +38,27 @@ The unique selling proposition is its suite of tools designed for immediate, pra
 
 ## 4. Process flow diagram or use-case diagram
 
-(Your diagram or description here)
+Here is a text-based process flow for the "Differentiated Worksheets" feature:
+
+```
+[Teacher] -> Opens Sahayak.AI App
+    |
+    +-> Selects "Differentiated Worksheets" feature
+    |
+    +-> Takes a photo of a textbook page with their device
+    |
+    +-> Uploads the photo
+    |
+    +-> [Sahayak.AI Backend (Genkit & Gemini)]
+    |      |
+    |      +-> Receives image and analyzes its content.
+    |      |
+    |      +-> Generates three levels of worksheets (Easy, Intermediate, Advanced).
+    |      |
+    |      +-> Sends worksheets back to the app.
+    |
+    +-> [Teacher] -> Receives and can view/print/share the three worksheets.
+```
 
 ---
 
@@ -53,10 +73,67 @@ The unique selling proposition is its suite of tools designed for immediate, pra
 
 ## 6. Architecture diagram of the proposed solution
 
-(Your diagram or description here)
+A high-level overview of the architecture:
+
+```
++----------------+      +---------------------+      +------------------------+
+|   User's       | ---->|  Firebase App       | ---->|   Genkit Flows         |
+|   Device       |      |  Hosting (Next.js)  |      |   (Server Actions)     |
+| (Browser)      |      |                     |      |                        |
++----------------+      +---------------------+      +-----------+------------+
+                                                            |
+                                                            |
+                                                            v
+                                                     +------------------------+
+                                                     |   Google AI (Gemini)   |
+                                                     |                        |
+                                                     +------------------------+
+```
+
+1.  **User's Device**: The teacher interacts with the Next.js application in their browser.
+2.  **Firebase App Hosting**: Hosts the static assets and server-side logic of the Next.js application.
+3.  **Genkit Flows**: Server Actions in the Next.js app invoke Genkit flows for AI functionality.
+4.  **Google AI (Gemini)**: The Genkit flows make calls to the Gemini models to perform tasks like content generation, image analysis, etc.
 
 ---
 
 ## 7. Wireframes/Mock diagrams of the proposed solution (optional)
 
-(Your wireframes or mockups here)
+Here are text-based wireframe descriptions for key screens:
+
+### a. Dashboard Screen
+
+-   **Header**: "Sahayak.AI" logo and a welcoming title.
+-   **Welcome Message**: A friendly greeting, e.g., "Welcome, Teacher! How can I help you today?"
+-   **Feature Grid**: A 2x3 grid of large, clickable cards.
+    -   Each card represents a core feature (e.g., "Hyperlocal Content," "Worksheets," "Knowledge Assistant").
+    -   Each card contains:
+        -   An icon (e.g., a book for content, a grid for worksheets).
+        -   A clear title.
+        -   A brief, one-sentence description.
+        -   A call-to-action link, like "Create Story ->".
+
+### b. Worksheet Generator Screen
+
+-   **Layout**: A two-column interface.
+-   **Left Column (Input Card)**:
+    -   **Title**: "Differentiated Worksheets".
+    -   **Instructions**: "Upload a photo of a textbook page to begin."
+    -   **File Input**: A large, dashed-border dropzone or a simple "Upload Photo" button.
+    -   **Generate Button**: A primary button, "Generate Worksheets," that becomes active after a file is selected.
+-   **Right Column (Output Area)**:
+    -   **Initial State**: A placeholder message: "Your generated worksheets will appear here."
+    -   **Loading State**: After clicking "Generate," this area shows a loading spinner and text like "Analyzing page and creating worksheets..."
+    -   **Result State**: Displays three collapsible accordion tabs: "Beginner," "Intermediate," and "Advanced." Each tab can be expanded to view the text of the corresponding worksheet. A "Download All" button appears at the top.
+
+### c. Knowledge Assistant Screen
+
+-   **Layout**: A classic chat interface.
+-   **Header**: "Knowledge Assistant".
+-   **Chat Window**: The main area, showing a scrollable history of the conversation.
+    -   User's questions appear in bubbles on the right.
+    -   The AI's answers appear in bubbles on the left, perhaps with a small bot icon.
+-   **Input Bar (at the bottom)**:
+    -   A text input field with the placeholder, "Ask a question..."
+    -   A microphone icon for voice input.
+    -   A "Send" button.
