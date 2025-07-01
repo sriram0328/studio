@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -29,7 +30,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
@@ -62,6 +63,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const { toast } = useToast();
+  const wasListeningRef = useRef(false);
 
   const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
     onTranscript: setTranscript,
@@ -69,34 +71,47 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    if (!transcript) return;
-    const lowerTranscript = transcript.toLowerCase();
+    // Process command only when listening has just stopped and there's a transcript
+    if (wasListeningRef.current && !isListening && transcript) {
+      const lowerTranscript = transcript.toLowerCase();
 
-    if (lowerTranscript.startsWith("hey sriha")) {
-      const command = lowerTranscript.replace("hey sriha", "").trim();
-      const action = command.split(" ")[0];
+      if (lowerTranscript.startsWith("hey sriha")) {
+        const command = lowerTranscript.replace("hey sriha", "").trim();
+        const action = command.split(" ")[0];
 
-      if (action === "open" || action === "go" || action === "show") {
-        const feature = command.replace(action, "").replace("to", "").trim();
+        toast({
+            title: "Processing Command...",
+            description: `I heard: "${transcript}"`,
+        });
 
-        if (featureRoutes[feature]) {
-          router.push(featureRoutes[feature]);
-          toast({
-            title: "Navigation",
-            description: `Opening ${feature}...`,
-          });
-          stopListening();
-          setTranscript("");
-        } else {
+        if (action === "open" || action === "go" || action === "show") {
+          const feature = command.replace(action, "").replace("to", "").trim();
+
+          if (featureRoutes[feature]) {
+            router.push(featureRoutes[feature]);
+          } else {
             toast({
                 variant: "destructive",
                 title: "Unknown Command",
                 description: `I didn't recognize the feature "${feature}".`,
               });
+          }
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Unknown Command",
+                description: `I didn't understand that command. Try "open [feature]".`,
+              });
         }
       }
+      // Reset transcript for the next time
+      setTranscript("");
     }
-  }, [transcript, router, stopListening, toast]);
+    
+    // Update the ref for the next render cycle
+    wasListeningRef.current = isListening;
+
+  }, [isListening, transcript, router, toast]);
 
   const handleGlobalListenClick = () => {
     if (isListening) {
