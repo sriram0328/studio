@@ -1,10 +1,10 @@
-# Sahayak.AI: Teaching Partner
+# Sriha: Your AI Co-Teacher
 
-This document outlines the project proposal for Sahayak.AI.
+This document outlines the project proposal for Sriha.
 
 ## 1. Brief about the idea
 
-Sahayak.AI is an AI-powered teaching partner designed to assist educators, particularly in diverse and multilingual environments. It provides tools to generate culturally relevant content, create differentiated learning materials, and offer real-time assistance, thereby reducing teacher workload and enhancing the learning experience for students.
+Sriha is an AI-powered teaching partner designed to assist educators, particularly in diverse and multilingual environments. It provides tools to generate culturally relevant content, create differentiated learning materials, and offer real-time assistance, thereby reducing teacher workload and enhancing the learning experience for students.
 
 ---
 
@@ -12,7 +12,7 @@ Sahayak.AI is an AI-powered teaching partner designed to assist educators, parti
 
 ### How different is it from any of the other existing ideas?
 
-While many AI education tools exist, Sahayak.AI focuses specifically on the challenges of hyperlocal and under-resourced classrooms. Its emphasis on local languages, cultural context, and accessibility from basic inputs (like a photo of a textbook) sets it apart.
+While many AI education tools exist, Sriha focuses specifically on the challenges of hyperlocal and under-resourced classrooms. Its emphasis on local languages, cultural context, and accessibility from basic inputs (like a photo of a textbook) sets it apart. It operates as a voice-first co-teacher, creating a more natural and interactive experience.
 
 ### How will it be able to solve the problem?
 
@@ -41,15 +41,15 @@ The unique selling proposition is its suite of tools designed for immediate, pra
 Here is a text-based process flow for the "Differentiated Worksheets" feature:
 
 ```
-[Teacher] -> Opens Sahayak.AI App
+[Teacher] -> Opens Sriha App
     |
-    +-> Selects "Differentiated Worksheets" feature
+    +-> Selects "Differentiated Worksheets" feature (or uses voice command: "Hey Sriha, open worksheets")
     |
     +-> Takes a photo of a textbook page with their device
     |
     +-> Uploads the photo
     |
-    +-> [Sahayak.AI Backend (Genkit & Gemini)]
+    +-> [Sriha Backend (Genkit & Gemini)]
     |      |
     |      +-> Receives image and analyzes its content.
     |      |
@@ -66,7 +66,7 @@ Here is a text-based process flow for the "Differentiated Worksheets" feature:
 
 - **Frontend**: Next.js, React, TypeScript
 - **Styling**: Tailwind CSS, ShadCN UI
-- **Generative AI**: Firebase Genkit with Google's Gemini models
+- **Generative AI**: Firebase Genkit with Google's Gemini models (including TTS)
 - **Hosting**: Firebase App Hosting
 
 ---
@@ -90,10 +90,10 @@ A high-level overview of the architecture:
                                                      +------------------------+
 ```
 
-1.  **User's Device**: The teacher interacts with the Next.js application in their browser.
+1.  **User's Device**: The teacher interacts with the Next.js application in their browser, using voice or touch.
 2.  **Firebase App Hosting**: Hosts the static assets and server-side logic of the Next.js application.
 3.  **Genkit Flows**: Server Actions in the Next.js app invoke Genkit flows for AI functionality.
-4.  **Google AI (Gemini)**: The Genkit flows make calls to the Gemini models to perform tasks like content generation, image analysis, etc.
+4.  **Google AI (Gemini)**: The Genkit flows make calls to the Gemini models to perform tasks like content generation, image analysis, and text-to-speech.
 
 ---
 
@@ -103,8 +103,8 @@ Here are text-based wireframe descriptions for key screens:
 
 ### a. Dashboard Screen
 
--   **Header**: "Sahayak.AI" logo and a welcoming title.
--   **Welcome Message**: A friendly greeting, e.g., "Welcome, Teacher! How can I help you today?"
+-   **Header**: "Sriha" logo and a welcoming title. A persistent microphone icon for voice commands.
+-   **Welcome Message**: A friendly greeting, e.g., "Welcome, I'm Sriha! How can I help you today?"
 -   **Feature Grid**: A 2x3 grid of large, clickable cards.
     -   Each card represents a core feature (e.g., "Hyperlocal Content," "Worksheets," "Knowledge Assistant").
     -   Each card contains:
@@ -132,7 +132,7 @@ Here are text-based wireframe descriptions for key screens:
 -   **Header**: "Knowledge Assistant".
 -   **Chat Window**: The main area, showing a scrollable history of the conversation.
     -   User's questions appear in bubbles on the right.
-    -   The AI's answers appear in bubbles on the left, perhaps with a small bot icon.
+    -   The AI's answers appear in bubbles on the left, perhaps with a small bot icon. The answer is also read aloud.
 -   **Input Bar (at the bottom)**:
     -   A text input field with the placeholder, "Ask a question..."
     -   A microphone icon for voice input.

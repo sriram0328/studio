@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BookText,
@@ -10,9 +10,11 @@ import {
   Home,
   LayoutGrid,
   ListTodo,
+  Mic,
+  MicOff,
   Puzzle,
   Sparkles,
-  Volume2
+  Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +28,9 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { useSpeechToText } from "@/hooks/use-speech-to-text";
+import { useState, useEffect } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
@@ -38,8 +43,69 @@ const menuItems = [
   { href: "/gamified-learning", label: "Learning Games", icon: Puzzle },
 ];
 
+const featureRoutes: { [key: string]: string } = {
+  dashboard: "/",
+  "hyperlocal content": "/hyperlocal-content",
+  worksheets: "/differentiated-worksheets",
+  "differentiated worksheets": "/differentiated-worksheets",
+  "knowledge assistant": "/knowledge-assistant",
+  "visual aids": "/visual-aid",
+  "visual aid": "/visual-aid",
+  "lesson planner": "/lesson-planner",
+  "audio assessment": "/audio-assessment",
+  "learning games": "/gamified-learning",
+};
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const { toast } = useToast();
+
+  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
+    onTranscript: setTranscript,
+    onListen: setIsListening,
+  });
+
+  useEffect(() => {
+    if (!transcript) return;
+    const lowerTranscript = transcript.toLowerCase();
+
+    if (lowerTranscript.startsWith("hey sriha")) {
+      const command = lowerTranscript.replace("hey sriha", "").trim();
+      const action = command.split(" ")[0];
+
+      if (action === "open" || action === "go" || action === "show") {
+        const feature = command.replace(action, "").replace("to", "").trim();
+
+        if (featureRoutes[feature]) {
+          router.push(featureRoutes[feature]);
+          toast({
+            title: "Navigation",
+            description: `Opening ${feature}...`,
+          });
+          stopListening();
+          setTranscript("");
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Unknown Command",
+                description: `I didn't recognize the feature "${feature}".`,
+              });
+        }
+      }
+    }
+  }, [transcript, router, stopListening, toast]);
+
+  const handleGlobalListenClick = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      setTranscript("");
+      startListening();
+    }
+  };
 
   return (
     <SidebarProvider>
@@ -47,10 +113,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarHeader className="p-4">
           <Link href="/" className="flex items-center gap-2">
             <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-foreground">
-                <Sparkles className="w-5 h-5" />
+              <Sparkles className="w-5 h-5" />
             </div>
             <h1 className="text-xl font-semibold tracking-tighter font-headline">
-              Sahayak.AI
+              Sriha
             </h1>
           </Link>
         </SidebarHeader>
@@ -60,7 +126,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))}
+                  isActive={
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname.startsWith(item.href))
+                  }
                   tooltip={{
                     children: item.label,
                     side: "right",
@@ -78,17 +147,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <header className="flex items-center justify-between p-4 border-b">
-            <div className="flex items-center gap-4">
-              <SidebarTrigger className="md:hidden" />
-              {pathname !== '/' && (
-                  <Button variant="outline" size="sm" asChild>
-                      <Link href="/">
-                          <ArrowLeft className="mr-2 h-4 w-4" />
-                          Back to Dashboard
-                      </Link>
-                  </Button>
-              )}
+          <div className="flex items-center gap-4">
+            <SidebarTrigger className="md:hidden" />
+            {pathname !== "/" && (
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Dashboard
+                </Link>
+              </Button>
+            )}
+          </div>
+          {hasRecognitionSupport && (
+            <div className="flex items-center gap-2">
+              {isListening && <p className="text-sm text-muted-foreground animate-pulse">Listening...</p>}
+              <Button
+                variant={isListening ? "destructive" : "outline"}
+                size="icon"
+                onClick={handleGlobalListenClick}
+                title="Activate Voice Commands"
+              >
+                {isListening ? <MicOff /> : <Mic />}
+                <span className="sr-only">
+                  {isListening ? "Stop listening" : "Start listening"}
+                </span>
+              </Button>
             </div>
+          )}
         </header>
         <main className="p-4 bg-background lg:p-6">{children}</main>
       </SidebarInset>

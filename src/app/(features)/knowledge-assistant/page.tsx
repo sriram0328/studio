@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { knowledgeAssistant } from "@/ai/flows/knowledge-assistant";
+import { generateSpeech } from "@/ai/flows/text-to-speech";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
@@ -34,12 +35,27 @@ export default function KnowledgeAssistantPage() {
   const { toast } = useToast();
   const viewportRef = useRef<HTMLDivElement>(null);
   const [isListening, setIsListening] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     if (viewportRef.current) {
       viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
     }
   }, [messages]);
+
+  useEffect(() => {
+    if (audioUrl && audioRef.current) {
+      audioRef.current.play().catch(e => {
+        console.error("Audio playback failed.", e);
+        toast({
+          variant: "destructive",
+          title: "Audio Error",
+          description: "Could not play audio response. Your browser might be blocking it.",
+        });
+      });
+    }
+  }, [audioUrl, toast]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -70,16 +86,20 @@ export default function KnowledgeAssistantPage() {
     setMessages((prev) => [...prev, userMessage]);
     form.reset();
     setIsLoading(true);
+    setAudioUrl(null);
 
     setTimeout(async () => {
       try {
-        // For this feature, language is hardcoded as English for simplicity
         const result = await knowledgeAssistant({
           question: data.question,
           language: "English",
         });
         const assistantMessage: Message = { id: crypto.randomUUID(), role: "assistant", content: result.answer };
         setMessages((prev) => [...prev, assistantMessage]);
+        
+        const speechResult = await generateSpeech(result.answer);
+        setAudioUrl(speechResult.audioDataUri);
+
       } catch (error) {
         console.error(error);
         toast({
@@ -96,6 +116,7 @@ export default function KnowledgeAssistantPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-10rem)] max-h-[700px] bg-card border rounded-lg shadow-sm">
+      <audio ref={audioRef} src={audioUrl || ''} className="hidden" />
       <div className="p-4 border-b">
           <h1 className="text-xl font-bold font-headline">Knowledge Assistant</h1>
           <p className="text-sm text-muted-foreground">Ask a question and get a simple answer with an analogy.</p>

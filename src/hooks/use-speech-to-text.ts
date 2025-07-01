@@ -19,37 +19,43 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognitionAPI) {
-      console.warn('Speech recognition not supported in this browser.');
-      setHasRecognitionSupport(false);
-      return;
-    }
-
-    setHasRecognitionSupport(true);
-    const recognition = new SpeechRecognitionAPI();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'en-US';
-
-    recognition.onresult = (event: any) => {
-      let fullTranscript = '';
-      for (let i = 0; i < event.results.length; i++) {
-        fullTranscript += event.results[i][0].transcript;
+    // Defer initialization until after hydration
+    setTimeout(() => {
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognitionAPI) {
+        console.warn('Speech recognition not supported in this browser.');
+        setHasRecognitionSupport(false);
+        return;
       }
-      onTranscript(fullTranscript);
-    };
 
-    recognition.onerror = (event: any) => {
-      console.error('Speech recognition error:', event.error);
-      onListen(false);
-    };
-    
-    recognition.onend = () => {
+      setHasRecognitionSupport(true);
+      const recognition = new SpeechRecognitionAPI();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event: any) => {
+        let fullTranscript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          fullTranscript += event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            onTranscript(fullTranscript);
+          }
+        }
+      };
+
+      recognition.onerror = (event: any) => {
+        console.error('Speech recognition error:', event.error);
         onListen(false);
-    };
+      };
+      
+      recognition.onend = () => {
+          onListen(false);
+      };
 
-    recognitionRef.current = recognition;
+      recognitionRef.current = recognition;
+    }, 0);
+
 
     // Cleanup: stop recognition if the component unmounts
     return () => {
