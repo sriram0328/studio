@@ -77,40 +77,41 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       if (lowerTranscript.startsWith("hey sriha")) {
         const command = lowerTranscript.replace("hey sriha", "").trim();
-        const action = command.split(" ")[0];
 
         toast({
-            title: "Processing Command...",
-            description: `I heard: "${transcript}"`,
+          title: "Processing Command...",
+          description: `I heard: "${transcript}"`,
         });
 
-        if (action === "open" || action === "go" || action === "show") {
-          const feature = command.replace(action, "").replace("to", "").trim();
+        let targetRoute: string | null = null;
+        let matchedFeature: string | null = null;
 
-          if (featureRoutes[feature]) {
-            router.push(featureRoutes[feature]);
-          } else {
-            toast({
-                variant: "destructive",
-                title: "Unknown Command",
-                description: `I didn't recognize the feature "${feature}".`,
-              });
+        // Find the longest matching feature from the routes to improve accuracy
+        for (const featureName of Object.keys(featureRoutes)) {
+          if (command.includes(featureName)) {
+            if (!matchedFeature || featureName.length > matchedFeature.length) {
+              targetRoute = featureRoutes[featureName];
+              matchedFeature = featureName;
+            }
           }
+        }
+
+        if (targetRoute) {
+          router.push(targetRoute);
         } else {
-            toast({
-                variant: "destructive",
-                title: "Unknown Command",
-                description: `I didn't understand that command. Try "open [feature]".`,
-              });
+          toast({
+            variant: "destructive",
+            title: "Unknown Command",
+            description: `I didn't recognize a feature in your command.`,
+          });
         }
       }
       // Reset transcript for the next time
       setTranscript("");
     }
-    
+
     // Update the ref for the next render cycle
     wasListeningRef.current = isListening;
-
   }, [isListening, transcript, router, toast]);
 
   const handleGlobalListenClick = () => {
