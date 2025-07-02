@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -8,15 +7,15 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 type SpeechRecognition = any;
 
 type UseSpeechToTextProps = {
-  onTranscript: (transcript: string) => void;
-  onListen: (isListening: boolean) => void;
+  onCommand: (command: string) => void;
+  onListenChange: (isListening: boolean) => void;
 };
 
-export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps) {
+export function useSpeechToText({ onCommand, onListenChange }: UseSpeechToTextProps) {
   const [hasRecognitionSupport, setHasRecognitionSupport] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const finalTranscriptRef = useRef('');
 
-  // Initialize SpeechRecognition API
   useEffect(() => {
     // Check for API support on the client after mount to avoid hydration errors.
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -28,30 +27,39 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
 
     setHasRecognitionSupport(true);
     const recognition = new SpeechRecognitionAPI();
-    recognition.continuous = false; // This is the key change: process a single utterance.
-    recognition.interimResults = true;
+    recognition.continuous = false;
+    // Set interimResults to false to get a single, final transcript.
+    // This simplifies command processing.
+    recognition.interimResults = false;
     recognition.lang = 'en-US';
 
+    recognition.onstart = () => {
+      finalTranscriptRef.current = '';
+      onListenChange(true);
+    };
+
     recognition.onresult = (event: any) => {
-      // Get the full transcript from all result chunks
-      const transcript = Array.from(event.results)
-        .map((result: any) => result[0])
-        .map((result: any) => result.transcript)
-        .join('');
-      onTranscript(transcript);
+      // Get the final transcript.
+      const last = event.results.length - 1;
+      const transcript = event.results[last][0].transcript.trim();
+      finalTranscriptRef.current = transcript;
     };
 
     recognition.onerror = (event: any) => {
-      if (event.error === 'no-speech' || event.error === 'audio-capture' || event.error === 'not-allowed') {
-        console.warn(`Speech recognition error: ${event.error}. This can happen if microphone permissions are denied, or if you stop speaking before the recognition is complete.`);
+      if (event.error === 'no-speech' || event.error === 'audio-capture' || event.error === 'not-allowed' || event.error === 'network') {
+        // Log less critical errors as warnings instead of errors.
+        console.warn(`Speech recognition error: ${event.error}.`);
       } else {
         console.error('Speech recognition error:', event.error);
       }
-      // `onend` will also fire, which will set listening to false.
     };
     
     recognition.onend = () => {
-        onListen(false);
+      onListenChange(false);
+      // Fire the onCommand callback with the final transcript when recognition ends.
+      if (finalTranscriptRef.current) {
+        onCommand(finalTranscriptRef.current);
+      }
     };
 
     recognitionRef.current = recognition;
@@ -60,25 +68,25 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
     return () => {
       recognitionRef.current?.stop();
     };
-  }, [onTranscript, onListen]);
+  }, [onCommand, onListenChange]);
 
   const startListening = useCallback(() => {
     if (recognitionRef.current) {
       try {
-        onListen(true);
+        // The onstart event will handle setting the listening state.
         recognitionRef.current.start();
       } catch (e) {
-        // Could be that recognition is already started. This is not expected with continuous=false.
+        // Could be that recognition is already running.
         console.log('Could not start speech recognition', e);
-        onListen(false);
+        onListenChange(false);
       }
     }
-  }, [onListen]);
+  }, [onListenChange]);
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
       try {
-        // This will trigger onend, which in turn calls onListen(false)
+        // This will trigger onend, which handles the rest.
         recognitionRef.current.stop();
       } catch(e) {
         console.log('Could not stop speech recognition', e);

@@ -30,7 +30,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
-import { useState, useEffect, useRef } from "react";
+import { useState, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
@@ -61,68 +61,52 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isListening, setIsListening] = useState(false);
-  const [transcript, setTranscript] = useState("");
   const { toast } = useToast();
 
-  const wasListeningRef = useRef(false);
-  const transcriptRef = useRef("");
-  transcriptRef.current = transcript;
+  const handleCommand = useCallback((command: string) => {
+    if (!command) return;
 
-  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
-    onTranscript: setTranscript,
-    onListen: setIsListening,
-  });
+    const lowerCaseCommand = command.toLowerCase().trim();
 
-  useEffect(() => {
-    // Process command only when listening has just stopped
-    if (wasListeningRef.current && !isListening) {
-      const finalTranscript = transcriptRef.current.trim();
+    toast({
+      title: "Processing Command...",
+      description: `I heard: "${command}"`,
+    });
 
-      if (finalTranscript) {
-        const command = finalTranscript.toLowerCase();
+    let targetRoute: string | null = null;
+    let matchedFeature: string | null = null;
 
-        toast({
-          title: "Processing Command...",
-          description: `I heard: "${finalTranscript}"`,
-        });
-
-        let targetRoute: string | null = null;
-        let matchedFeature: string | null = null;
-
-        // Find the longest matching feature from the routes to improve accuracy
-        for (const featureName of Object.keys(featureRoutes)) {
-          if (command.includes(featureName)) {
-            if (!matchedFeature || featureName.length > matchedFeature.length) {
-              targetRoute = featureRoutes[featureName];
-              matchedFeature = featureName;
-            }
-          }
-        }
-
-        if (targetRoute) {
-          router.push(targetRoute);
-        } else {
-          toast({
-            variant: "destructive",
-            title: "Unknown Command",
-            description: `I didn't recognize a feature in your command. Try "Open worksheets".`,
-          });
+    // Find the longest matching feature from the routes to improve accuracy
+    for (const featureName of Object.keys(featureRoutes)) {
+      if (lowerCaseCommand.includes(featureName)) {
+        if (!matchedFeature || featureName.length > matchedFeature.length) {
+          targetRoute = featureRoutes[featureName];
+          matchedFeature = featureName;
         }
       }
-      // Reset transcript for the next time
-      setTranscript("");
     }
 
-    // Update the ref for the next render cycle
-    wasListeningRef.current = isListening;
-  }, [isListening, router, toast]);
+    if (targetRoute) {
+      router.push(targetRoute);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Unknown Command",
+        description: `I didn't recognize a feature in your command. Try "Open worksheets".`,
+      });
+    }
+  }, [router, toast]);
+
+  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
+    onCommand: handleCommand,
+    onListenChange: setIsListening,
+  });
 
 
   const handleGlobalListenClick = () => {
     if (isListening) {
       stopListening();
     } else {
-      setTranscript("");
       startListening();
     }
   };
