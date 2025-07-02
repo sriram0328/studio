@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { knowledgeAssistant } from "@/ai/flows/knowledge-assistant";
-import { generateSpeech } from "@/ai/flows/text-to-speech";
+import { generateSpeech, type GenerateSpeechOutput } from "@/ai/flows/text-to-speech";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
@@ -116,7 +116,7 @@ export default function KnowledgeAssistantPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-10rem)] max-h-[700px] bg-card border rounded-lg shadow-sm">
-      <audio ref={audioRef} src={audioUrl || ''} className="hidden" />
+      <audio ref={audioRef} src={audioUrl ?? undefined} className="hidden" />
       <div className="p-4 border-b">
           <h1 className="text-xl font-bold font-headline">Knowledge Assistant</h1>
           <p className="text-sm text-muted-foreground">Ask a question and get a simple answer with an analogy.</p>
