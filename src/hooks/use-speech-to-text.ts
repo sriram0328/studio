@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -27,26 +28,26 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
 
     setHasRecognitionSupport(true);
     const recognition = new SpeechRecognitionAPI();
-    recognition.continuous = true;
+    recognition.continuous = false; // This is the key change: process a single utterance.
     recognition.interimResults = true;
     recognition.lang = 'en-US';
 
     recognition.onresult = (event: any) => {
+      // Get the full transcript from all result chunks
       const transcript = Array.from(event.results)
-        .map((result: any) => result[0].transcript)
+        .map((result: any) => result[0])
+        .map((result: any) => result.transcript)
         .join('');
       onTranscript(transcript);
     };
 
     recognition.onerror = (event: any) => {
-      if (event.error === 'network' || event.error === 'no-speech') {
-        // These errors are common and can happen if the user is silent or has a temporary network issue.
-        // We log them to the console but avoid showing a scary error.
-        console.log(`Speech recognition issue: ${event.error}`);
+      if (event.error === 'no-speech' || event.error === 'audio-capture' || event.error === 'not-allowed') {
+        console.warn(`Speech recognition error: ${event.error}. This can happen if microphone permissions are denied, or if you stop speaking before the recognition is complete.`);
       } else {
         console.error('Speech recognition error:', event.error);
       }
-      onListen(false);
+      // `onend` will also fire, which will set listening to false.
     };
     
     recognition.onend = () => {
@@ -67,7 +68,7 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
         onListen(true);
         recognitionRef.current.start();
       } catch (e) {
-        // Could be that recognition is already started.
+        // Could be that recognition is already started. This is not expected with continuous=false.
         console.log('Could not start speech recognition', e);
         onListen(false);
       }
@@ -77,7 +78,7 @@ export function useSpeechToText({ onTranscript, onListen }: UseSpeechToTextProps
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
       try {
-        // onend will fire, which in turn calls onListen(false)
+        // This will trigger onend, which in turn calls onListen(false)
         recognitionRef.current.stop();
       } catch(e) {
         console.log('Could not stop speech recognition', e);

@@ -63,7 +63,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const { toast } = useToast();
+
   const wasListeningRef = useRef(false);
+  const transcriptRef = useRef("");
+  transcriptRef.current = transcript;
 
   const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
     onTranscript: setTranscript,
@@ -71,39 +74,43 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    // Process command only when listening has just stopped and there's a transcript
-    if (wasListeningRef.current && !isListening && transcript) {
-      const lowerTranscript = transcript.toLowerCase();
+    // Process command only when listening has just stopped
+    if (wasListeningRef.current && !isListening) {
+      const finalTranscript = transcriptRef.current.trim();
 
-      if (lowerTranscript.startsWith("hey sriha")) {
-        const command = lowerTranscript.replace("hey sriha", "").trim();
+      if (finalTranscript) {
+        const lowerTranscript = finalTranscript.toLowerCase();
 
-        toast({
-          title: "Processing Command...",
-          description: `I heard: "${transcript}"`,
-        });
+        if (lowerTranscript.startsWith("hey sriha")) {
+          const command = lowerTranscript.replace("hey sriha", "").trim();
 
-        let targetRoute: string | null = null;
-        let matchedFeature: string | null = null;
+          toast({
+            title: "Processing Command...",
+            description: `I heard: "${finalTranscript}"`,
+          });
 
-        // Find the longest matching feature from the routes to improve accuracy
-        for (const featureName of Object.keys(featureRoutes)) {
-          if (command.includes(featureName)) {
-            if (!matchedFeature || featureName.length > matchedFeature.length) {
-              targetRoute = featureRoutes[featureName];
-              matchedFeature = featureName;
+          let targetRoute: string | null = null;
+          let matchedFeature: string | null = null;
+
+          // Find the longest matching feature from the routes to improve accuracy
+          for (const featureName of Object.keys(featureRoutes)) {
+            if (command.includes(featureName)) {
+              if (!matchedFeature || featureName.length > matchedFeature.length) {
+                targetRoute = featureRoutes[featureName];
+                matchedFeature = featureName;
+              }
             }
           }
-        }
 
-        if (targetRoute) {
-          router.push(targetRoute);
-        } else {
-          toast({
-            variant: "destructive",
-            title: "Unknown Command",
-            description: `I didn't recognize a feature in your command.`,
-          });
+          if (targetRoute) {
+            router.push(targetRoute);
+          } else {
+            toast({
+              variant: "destructive",
+              title: "Unknown Command",
+              description: `I didn't recognize a feature in your command. Try "Hey Sriha, open worksheets".`,
+            });
+          }
         }
       }
       // Reset transcript for the next time
@@ -112,7 +119,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
     // Update the ref for the next render cycle
     wasListeningRef.current = isListening;
-  }, [isListening, transcript, router, toast]);
+  }, [isListening, router, toast]);
 
   const handleGlobalListenClick = () => {
     if (isListening) {
