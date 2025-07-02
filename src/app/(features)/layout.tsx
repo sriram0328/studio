@@ -79,38 +79,34 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       const finalTranscript = transcriptRef.current.trim();
 
       if (finalTranscript) {
-        const lowerTranscript = finalTranscript.toLowerCase();
+        const command = finalTranscript.toLowerCase();
 
-        if (lowerTranscript.startsWith("hey sriha")) {
-          const command = lowerTranscript.replace("hey sriha", "").trim();
+        toast({
+          title: "Processing Command...",
+          description: `I heard: "${finalTranscript}"`,
+        });
 
-          toast({
-            title: "Processing Command...",
-            description: `I heard: "${finalTranscript}"`,
-          });
+        let targetRoute: string | null = null;
+        let matchedFeature: string | null = null;
 
-          let targetRoute: string | null = null;
-          let matchedFeature: string | null = null;
-
-          // Find the longest matching feature from the routes to improve accuracy
-          for (const featureName of Object.keys(featureRoutes)) {
-            if (command.includes(featureName)) {
-              if (!matchedFeature || featureName.length > matchedFeature.length) {
-                targetRoute = featureRoutes[featureName];
-                matchedFeature = featureName;
-              }
+        // Find the longest matching feature from the routes to improve accuracy
+        for (const featureName of Object.keys(featureRoutes)) {
+          if (command.includes(featureName)) {
+            if (!matchedFeature || featureName.length > matchedFeature.length) {
+              targetRoute = featureRoutes[featureName];
+              matchedFeature = featureName;
             }
           }
+        }
 
-          if (targetRoute) {
-            router.push(targetRoute);
-          } else {
-            toast({
-              variant: "destructive",
-              title: "Unknown Command",
-              description: `I didn't recognize a feature in your command. Try "Hey Sriha, open worksheets".`,
-            });
-          }
+        if (targetRoute) {
+          router.push(targetRoute);
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Unknown Command",
+            description: `I didn't recognize a feature in your command. Try "Open worksheets".`,
+          });
         }
       }
       // Reset transcript for the next time
@@ -120,6 +116,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     // Update the ref for the next render cycle
     wasListeningRef.current = isListening;
   }, [isListening, router, toast]);
+
 
   const handleGlobalListenClick = () => {
     if (isListening) {
