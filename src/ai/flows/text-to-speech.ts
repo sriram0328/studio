@@ -12,10 +12,10 @@ import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 import wav from 'wav';
 
-export const GenerateSpeechInputSchema = z.string();
+const GenerateSpeechInputSchema = z.string();
 export type GenerateSpeechInput = z.infer<typeof GenerateSpeechInputSchema>;
 
-export const GenerateSpeechOutputSchema = z.object({
+const GenerateSpeechOutputSchema = z.object({
   audioDataUri: z.string().describe('The data URI of the generated audio file.'),
 });
 export type GenerateSpeechOutput = z.infer<typeof GenerateSpeechOutputSchema>;
