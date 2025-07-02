@@ -30,7 +30,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
@@ -60,7 +60,6 @@ const featureRoutes: { [key: string]: string } = {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
 
   const handleCommand = useCallback((command: string) => {
@@ -97,9 +96,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }, [router, toast]);
 
-  const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
+  const { isListening, startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
     onCommand: handleCommand,
-    onListenChange: setIsListening,
   });
 
 
