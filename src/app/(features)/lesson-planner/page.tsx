@@ -63,7 +63,7 @@ export default function LessonPlannerPage() {
     setTimeout(async () => {
       try {
         const result = await generateLessonPlan(data);
-        setLessonPlan(result.lessonPlan);
+        setLessonPlan(result);
       } catch (error) {
         console.error(error);
         toast({

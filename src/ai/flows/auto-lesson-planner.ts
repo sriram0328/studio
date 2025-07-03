@@ -1,4 +1,3 @@
-// Auto Lesson Planner flow to generate lesson plans from a syllabus.
 'use server';
 /**
  * @fileOverview Generates lesson plans from a weekly syllabus.
@@ -18,32 +17,28 @@ const GenerateLessonPlanInputSchema = z.object({
 });
 export type GenerateLessonPlanInput = z.infer<typeof GenerateLessonPlanInputSchema>;
 
-const GenerateLessonPlanOutputSchema = z.object({
-  lessonPlan: z
-    .string()
-    .describe('The time-structured, level-wise lesson plan generated from the syllabus.'),
-});
-export type GenerateLessonPlanOutput = z.infer<typeof GenerateLessonPlanOutputSchema>;
+// The output is now a simple string.
+export type GenerateLessonPlanOutput = string;
 
 export async function generateLessonPlan(input: GenerateLessonPlanInput): Promise<GenerateLessonPlanOutput> {
   return generateLessonPlanFlow(input);
 }
 
-const prompt = ai.definePrompt({
+const lessonPlanPrompt = ai.definePrompt({
   name: 'generateLessonPlanPrompt',
   input: {schema: GenerateLessonPlanInputSchema},
-  output: {schema: GenerateLessonPlanOutputSchema},
-  prompt: `You are an experienced teacher. Generate a detailed and time-structured lesson plan, broken down by level, based on the following weekly syllabus:\n\n{{weeklySyllabus}}\n\nThe lesson plan should include specific activities, learning objectives, and assessment methods for each level.  Make sure the lesson plan is easy to follow and implement in a classroom setting.`,
+  // No output schema, so it will return raw text.
+  prompt: `You are an experienced teacher. Generate a detailed and time-structured lesson plan, broken down by level, based on the following weekly syllabus:\n\n{{{weeklySyllabus}}}\n\nThe lesson plan should include specific activities, learning objectives, and assessment methods for each level.  Make sure the lesson plan is easy to follow and implement in a classroom setting.`,
 });
 
 const generateLessonPlanFlow = ai.defineFlow(
   {
     name: 'generateLessonPlanFlow',
     inputSchema: GenerateLessonPlanInputSchema,
-    outputSchema: GenerateLessonPlanOutputSchema,
+    outputSchema: z.string(),
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const response = await lessonPlanPrompt(input);
+    return response.text;
   }
 );
