@@ -40,7 +40,6 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
   const propsRef = useRef(props);
   propsRef.current = props;
   const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const finalTranscriptRef = useRef('');
 
   // Check for SpeechRecognition support on the client-side after mount.
   useEffect(() => {
@@ -74,10 +73,8 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     recognition.onend = () => {
       setIsListening(false);
       propsRef.current.onListen?.(false);
-      if (isCommandMode && finalTranscriptRef.current) {
-        propsRef.current.onCommand?.(finalTranscriptRef.current);
-      }
-      finalTranscriptRef.current = '';
+      // For command mode, we process the result in onresult and stop there.
+      // For transcript mode, onend just signifies the end of a session.
     };
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
@@ -89,31 +86,32 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     };
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let finalTranscript = '';
-      let interimTranscript = '';
+      let final_transcript = '';
+      let interim_transcript = '';
 
-      // Rebuild the transcript from scratch on each result event to prevent duplication.
+      // This is the key change: we iterate through the *entire* results list
+      // every single time, rebuilding the transcript from scratch.
+      // This prevents any duplication.
       for (let i = 0; i < event.results.length; ++i) {
-        const transcriptPart = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          finalTranscript += transcriptPart;
+          final_transcript += event.results[i][0].transcript;
         } else {
-          interimTranscript += transcriptPart;
+          interim_transcript += event.results[i][0].transcript;
         }
       }
-      
-      const fullTranscript = (finalTranscript + interimTranscript).trim();
 
-      // Handle continuous transcription mode
+      const fullTranscript = (final_transcript + interim_transcript).trim();
+
+      // Handle continuous transcription for form inputs
       if (isTranscriptMode) {
         propsRef.current.onTranscript?.(fullTranscript);
       }
 
-      // Handle single command mode
+      // Handle single command mode for navigation
       const lastResult = event.results[event.results.length - 1];
       if (isCommandMode && lastResult.isFinal) {
         const command = lastResult[0].transcript.trim();
-        finalTranscriptRef.current = command; // Pass to onend handler
+        propsRef.current.onCommand?.(command);
         recognition.stop(); // Stop immediately after a command is finalized.
       }
     };
@@ -131,7 +129,8 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
 
   const startListening = useCallback(() => {
     if (recognitionRef.current && !isListening) {
-      finalTranscriptRef.current = '';
+      // Clear previous transcript before starting a new session.
+      // This is critical to prevent old text from reappearing.
       propsRef.current.onTranscript?.('');
       try {
         recognitionRef.current.start();
