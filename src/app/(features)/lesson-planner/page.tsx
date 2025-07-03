@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { generateLessonPlan } from "@/ai/flows/auto-lesson-planner";
 import { Button } from "@/components/ui/button";
 import {
@@ -155,8 +157,10 @@ export default function LessonPlannerPage() {
             <GeneratingLoader>Building your lesson plan...</GeneratingLoader>
         )}
         {!isLoading && lessonPlan && (
-            <div className="whitespace-pre-wrap text-sm p-4 bg-muted rounded-lg">
-                {lessonPlan}
+            <div className="markdown-content text-sm p-4 bg-muted rounded-lg">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {lessonPlan}
+                </ReactMarkdown>
             </div>
         )}
         {!isLoading && !lessonPlan && (
