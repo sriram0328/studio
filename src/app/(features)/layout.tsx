@@ -30,7 +30,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
@@ -68,6 +68,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
+  const [clientReady, setClientReady] = useState(false);
+
+  useEffect(() => {
+    setClientReady(true);
+  }, []);
 
   const handleCommand = useCallback((command: string) => {
     if (!command) return;
@@ -77,6 +82,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     toast({
       title: "Processing Command...",
       description: `I heard: "${command}"`,
+      duration: 2000,
     });
 
     let targetRoute: string | null = null;
@@ -167,7 +173,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </Button>
             )}
           </div>
-          {hasRecognitionSupport && (
+          {clientReady && hasRecognitionSupport && (
             <div className="flex items-center gap-2">
               {isListening && <p className="text-sm text-muted-foreground animate-pulse">Listening...</p>}
               <Button
