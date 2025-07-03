@@ -196,14 +196,19 @@ export default function KnowledgeAssistantPage() {
             </div>
           ))}
           {isLoading && (
-             <div className="flex items-start gap-4 justify-start">
+            <div className="flex items-start gap-4 justify-start">
                 <Avatar className="w-8 h-8">
                     <AvatarFallback className="bg-primary text-primary-foreground">
                         <Sparkles className="w-5 h-5" />
                     </AvatarFallback>
                 </Avatar>
-                <div className="max-w-md p-3 rounded-lg bg-muted">
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                <div className="max-w-md p-4 rounded-lg bg-muted">
+                  <div className="flex items-center gap-3">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <div className="text-sm text-muted-foreground animate-pulse">
+                        Sriha is thinking...
+                    </div>
+                  </div>
                 </div>
             </div>
           )}
