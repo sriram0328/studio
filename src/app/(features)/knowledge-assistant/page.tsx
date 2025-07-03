@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { knowledgeAssistant } from "@/ai/flows/knowledge-assistant";
-import { generateSpeech, type GenerateSpeechOutput } from "@/ai/flows/text-to-speech";
+import { generateSpeech } from "@/ai/flows/text-to-speech";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
@@ -78,6 +78,11 @@ export default function KnowledgeAssistantPage() {
   
   const handlePlayPause = (message: Message) => {
     if (!audioRef.current || !message.audioDataUri) return;
+    
+    // If another message is playing, pause it first.
+    if (playingMessageId && playingMessageId !== message.id) {
+        audioRef.current.pause();
+    }
 
     if (playingMessageId === message.id) {
       audioRef.current.pause();
@@ -104,21 +109,42 @@ export default function KnowledgeAssistantPage() {
     }
 
     setTimeout(async () => {
+      const assistantMessageId = crypto.randomUUID();
       try {
+        // Step 1: Get the text answer from the knowledge assistant.
         const result = await knowledgeAssistant({
           question: data.question,
           language: "English",
         });
-        
-        const speechResult = await generateSpeech(result.answer);
-        
+
+        // Step 2: Immediately display the text answer to the user.
         const assistantMessage: Message = { 
-          id: crypto.randomUUID(), 
+          id: assistantMessageId, 
           role: "assistant", 
           content: result.answer,
-          audioDataUri: speechResult.audioDataUri,
         };
         setMessages((prev) => [...prev, assistantMessage]);
+        setIsLoading(false);
+
+        // Step 3: Generate the speech in the background.
+        try {
+          const speechResult = await generateSpeech(result.answer);
+          // Step 4: Update the existing message with the audio data.
+          setMessages((prev) => 
+            prev.map(msg => 
+              msg.id === assistantMessageId 
+                ? { ...msg, audioDataUri: speechResult.audioDataUri } 
+                : msg
+            )
+          );
+        } catch (speechError) {
+          console.error("Speech generation failed:", speechError);
+          toast({
+            variant: "default",
+            title: "Audio Generation Failed",
+            description: "The text response is available, but audio could not be generated.",
+          });
+        }
         
       } catch (error) {
         console.error(error);
@@ -128,7 +154,6 @@ export default function KnowledgeAssistantPage() {
           description: "Failed to get an answer. Please try again.",
         });
         setMessages((prev) => prev.filter((msg) => msg.id !== userMessageId));
-      } finally {
         setIsLoading(false);
       }
     }, 0);
@@ -167,21 +192,31 @@ export default function KnowledgeAssistantPage() {
                 className={cn(
                   "max-w-[80%] rounded-lg",
                   message.role === "user"
-                    ? "bg-primary text-primary-foreground p-3"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-muted"
                 )}
               >
                 <p className="whitespace-pre-wrap text-sm p-3">{message.content}</p>
-                {message.role === "assistant" && message.audioDataUri && (
-                  <div className="border-t border-muted-foreground/20 px-2">
+                {message.role === 'assistant' && message.audioDataUri && (
+                  <div className="border-t border-muted-foreground/20 px-3 py-1 flex items-center">
                     <Button
                       variant="ghost"
-                      size="icon"
+                      size="sm"
                       onClick={() => handlePlayPause(message)}
-                      className="h-9 w-9 text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
-                      aria-label={playingMessageId === message.id ? "Pause" : "Play"}
+                      className="text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                      aria-label={playingMessageId === message.id ? 'Pause' : 'Play'}
                     >
-                      {playingMessageId === message.id ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                      {playingMessageId === message.id ? (
+                        <>
+                          <Pause className="h-4 w-4" />
+                          <span>Pause</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-4 w-4" />
+                          <span>Play</span>
+                        </>
+                      )}
                     </Button>
                   </div>
                 )}
