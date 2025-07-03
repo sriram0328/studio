@@ -15,8 +15,8 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
   const [isListening, setIsListening] = useState(false);
   const [hasRecognitionSupport, setHasRecognitionSupport] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const finalTranscriptRef = useRef('');
 
+  // Use a ref for props to avoid re-running the effect when props change.
   const propsRef = useRef(props);
   propsRef.current = props;
 
@@ -39,36 +39,33 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     recognition.lang = 'en-US';
 
     recognition.onstart = () => {
-      finalTranscriptRef.current = '';
       setIsListening(true);
       propsRef.current.onListen?.(true);
     };
 
     recognition.onresult = (event: any) => {
-      let interimTranscript = '';
-      
-      // Iterate through all results from the current recognition session
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        const transcriptPart = event.results[i][0].transcript;
+      let final_transcript = '';
+      let interim_transcript = '';
+
+      // Rebuild the full transcript from the results list on every event.
+      // This is more robust than trying to piece together final and interim parts.
+      for (let i = 0; i < event.results.length; ++i) {
+        const transcript_part = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          // Once a part is final, append it to our ref
-          finalTranscriptRef.current += transcriptPart;
+          final_transcript += transcript_part;
         } else {
-          // Otherwise, it's an interim result
-          interimTranscript += transcriptPart;
+          interim_transcript += transcript_part;
         }
       }
-
-      // For transcription, we want to show the stable final parts plus the current interim part.
-      if (isTranscriptMode) {
-        const fullTranscript = finalTranscriptRef.current + interimTranscript;
-        propsRef.current.onTranscript?.(fullTranscript);
-      }
       
-      // For commands, we only care about the final transcript.
-      const lastResultWasFinal = event.results[event.results.length - 1].isFinal;
-      if (isCommandMode && lastResultWasFinal) {
-        propsRef.current.onCommand?.(finalTranscriptRef.current.trim());
+      if (isTranscriptMode) {
+        propsRef.current.onTranscript?.(final_transcript + interim_transcript);
+      }
+
+      // Command mode only cares about the final transcript.
+      // This will fire when a final result is available.
+      if (isCommandMode && final_transcript) {
+        propsRef.current.onCommand?.(final_transcript.trim());
       }
     };
 
@@ -78,7 +75,8 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     };
 
     recognition.onerror = (event: any) => {
-      if (event.error !== 'no-speech' && event.error !== 'not-allowed' && event.error !== 'network') {
+      // Ignore common, non-critical errors.
+      if (event.error !== 'no-speech' && event.error !== 'not-allowed' && event.error !== 'aborted') {
         console.error('Speech recognition error:', event.error);
       }
       setIsListening(false);
@@ -90,12 +88,11 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
         recognitionRef.current.stop();
       }
     };
-  }, []);
+  }, []); // This effect should only run once.
 
   const startListening = useCallback(() => {
     if (recognitionRef.current && !isListening) {
       try {
-        finalTranscriptRef.current = ''; // Reset transcript on new start
         recognitionRef.current.start();
       } catch (e) {
         console.error('Could not start speech recognition', e);
