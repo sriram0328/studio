@@ -21,6 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Download, Mic, MicOff } from "lucide-react";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
+import { GeneratingLoader } from "@/components/ui/generating-loader";
 
 const formSchema = z.object({
   prompt: z.string().min(5, "Prompt must be at least 5 characters long."),
@@ -150,8 +151,8 @@ export default function VisualAidPage() {
             <CardTitle className="font-headline">Generated Visual</CardTitle>
             <CardDescription>Your generated sketch will appear below.</CardDescription>
           </CardHeader>
-          <CardContent className="flex items-center justify-center bg-muted/50 aspect-square rounded-lg p-4">
-            {isLoading && <Loader2 className="h-8 w-8 animate-spin text-primary" />}
+          <CardContent className="flex items-center justify-center bg-card aspect-square rounded-lg p-4">
+            {isLoading && <GeneratingLoader>Sketching your visual aid...</GeneratingLoader>}
             {!isLoading && imageUrl && (
                 <Image
                     src={imageUrl}
@@ -162,7 +163,9 @@ export default function VisualAidPage() {
                 />
             )}
             {!isLoading && !imageUrl && (
-                <p className="text-muted-foreground">Your sketch will appear here.</p>
+                <div className="flex items-center justify-center h-full w-full bg-muted/50 rounded-lg">
+                    <p className="text-muted-foreground">Your sketch will appear here.</p>
+                </div>
             )}
           </CardContent>
           {imageUrl && (

@@ -26,8 +26,8 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mic, MicOff } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
+import { GeneratingLoader } from "@/components/ui/generating-loader";
 
 const formSchema = z.object({
   prompt: z.string().min(10, "Prompt must be at least 10 characters long."),
@@ -184,14 +184,7 @@ export default function HyperlocalContentPage() {
         </CardHeader>
         <CardContent>
           {isLoading && (
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-4/6" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-            </div>
+            <GeneratingLoader>Crafting your story...</GeneratingLoader>
           )}
           {story && (
             <div className="p-4 bg-muted rounded-lg whitespace-pre-wrap text-sm">

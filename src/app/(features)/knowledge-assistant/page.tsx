@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send, User, Sparkles, Mic, MicOff } from "lucide-react";
+import { Loader2, Send, User, Sparkles, Mic, MicOff, Play, Pause } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ type Message = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  audioDataUri?: string;
 };
 
 export default function KnowledgeAssistantPage() {
@@ -35,27 +36,22 @@ export default function KnowledgeAssistantPage() {
   const { toast } = useToast();
   const viewportRef = useRef<HTMLDivElement>(null);
   const [isListening, setIsListening] = useState(false);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const handleEnded = () => setPlayingMessageId(null);
+    audio.addEventListener('ended', handleEnded);
+    return () => audio.removeEventListener('ended', handleEnded);
+  }, []);
 
   useEffect(() => {
     if (viewportRef.current) {
       viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
     }
   }, [messages]);
-
-  useEffect(() => {
-    if (audioUrl && audioRef.current) {
-      audioRef.current.play().catch(e => {
-        console.error("Audio playback failed.", e);
-        toast({
-          variant: "destructive",
-          title: "Audio Error",
-          description: "Could not play audio response. Your browser might be blocking it.",
-        });
-      });
-    }
-  }, [audioUrl, toast]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -79,6 +75,22 @@ export default function KnowledgeAssistantPage() {
       startListening();
     }
   };
+  
+  const handlePlayPause = (message: Message) => {
+    if (!audioRef.current || !message.audioDataUri) return;
+
+    if (playingMessageId === message.id) {
+      audioRef.current.pause();
+      setPlayingMessageId(null);
+    } else {
+      audioRef.current.src = message.audioDataUri;
+      audioRef.current.play().catch(e => {
+        console.error("Audio playback failed.", e);
+        toast({ variant: "destructive", title: "Audio Error" });
+      });
+      setPlayingMessageId(message.id);
+    }
+  };
 
   const onSubmit = (data: FormValues) => {
     const userMessageId = crypto.randomUUID();
@@ -86,7 +98,10 @@ export default function KnowledgeAssistantPage() {
     setMessages((prev) => [...prev, userMessage]);
     form.reset();
     setIsLoading(true);
-    setAudioUrl(null);
+    if (playingMessageId) {
+      audioRef.current?.pause();
+      setPlayingMessageId(null);
+    }
 
     setTimeout(async () => {
       try {
@@ -94,12 +109,17 @@ export default function KnowledgeAssistantPage() {
           question: data.question,
           language: "English",
         });
-        const assistantMessage: Message = { id: crypto.randomUUID(), role: "assistant", content: result.answer };
-        setMessages((prev) => [...prev, assistantMessage]);
         
         const speechResult = await generateSpeech(result.answer);
-        setAudioUrl(speechResult.audioDataUri);
-
+        
+        const assistantMessage: Message = { 
+          id: crypto.randomUUID(), 
+          role: "assistant", 
+          content: result.answer,
+          audioDataUri: speechResult.audioDataUri,
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+        
       } catch (error) {
         console.error(error);
         toast({
@@ -107,7 +127,7 @@ export default function KnowledgeAssistantPage() {
           title: "Error",
           description: "Failed to get an answer. Please try again.",
         });
-        setMessages((prev) => prev.filter((msg) => msg.id !== userMessageId)); // Remove user message on error
+        setMessages((prev) => prev.filter((msg) => msg.id !== userMessageId));
       } finally {
         setIsLoading(false);
       }
@@ -116,7 +136,7 @@ export default function KnowledgeAssistantPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-10rem)] max-h-[700px] bg-card border rounded-lg shadow-sm">
-      <audio ref={audioRef} src={audioUrl ?? undefined} className="hidden" />
+      <audio ref={audioRef} className="hidden" />
       <div className="p-4 border-b">
           <h1 className="text-xl font-bold font-headline">Knowledge Assistant</h1>
           <p className="text-sm text-muted-foreground">Ask a question and get a simple answer with an analogy.</p>
@@ -145,13 +165,26 @@ export default function KnowledgeAssistantPage() {
               )}
               <div
                 className={cn(
-                  "max-w-[80%] p-3 rounded-lg",
+                  "max-w-[80%] rounded-lg",
                   message.role === "user"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary text-primary-foreground p-3"
                     : "bg-muted"
                 )}
               >
-                <p className="whitespace-pre-wrap text-sm">{message.content}</p>
+                <p className="whitespace-pre-wrap text-sm p-3">{message.content}</p>
+                {message.role === "assistant" && message.audioDataUri && (
+                  <div className="border-t border-muted-foreground/20 px-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handlePlayPause(message)}
+                      className="h-9 w-9 text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                      aria-label={playingMessageId === message.id ? "Pause" : "Play"}
+                    >
+                      {playingMessageId === message.id ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                )}
               </div>
               {message.role === "user" && (
                 <Avatar className="w-8 h-8">

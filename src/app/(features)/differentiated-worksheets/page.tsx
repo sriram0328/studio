@@ -25,7 +25,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Skeleton } from "@/components/ui/skeleton";
+import { GeneratingLoader } from "@/components/ui/generating-loader";
 
 const formSchema = z.object({
   image: z.any().refine((files) => files?.length > 0, "An image is required."),
@@ -132,29 +132,9 @@ export default function DifferentiatedWorksheetsPage() {
       </Card>
       
       {isLoading && !worksheet && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline">Generating...</CardTitle>
-            <CardDescription>AI is analyzing the page and creating worksheets.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-             <div className="space-y-2">
-                <Skeleton className="h-6 w-1/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-             </div>
-             <div className="space-y-2">
-                <Skeleton className="h-6 w-1/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-             </div>
-             <div className="space-y-2">
-                <Skeleton className="h-6 w-1/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-             </div>
-          </CardContent>
-        </Card>
+        <GeneratingLoader>
+          AI is analyzing the page and creating worksheets...
+        </GeneratingLoader>
       )}
 
       {worksheet && (

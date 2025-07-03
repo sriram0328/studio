@@ -47,14 +47,21 @@ const menuItems = [
 const featureRoutes: { [key: string]: string } = {
   dashboard: "/",
   "hyperlocal content": "/hyperlocal-content",
+  hyperlocal: "/hyperlocal-content",
+  content: "/hyperlocal-content",
   worksheets: "/differentiated-worksheets",
   "differentiated worksheets": "/differentiated-worksheets",
   "knowledge assistant": "/knowledge-assistant",
+  assistant: "/knowledge-assistant",
   "visual aids": "/visual-aid",
   "visual aid": "/visual-aid",
+  visuals: "/visual-aid",
   "lesson planner": "/lesson-planner",
+  planner: "/lesson-planner",
   "audio assessment": "/audio-assessment",
+  audio: "/audio-assessment",
   "learning games": "/gamified-learning",
+  games: "/gamified-learning",
 };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

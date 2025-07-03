@@ -19,8 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mic, MicOff } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
+import { GeneratingLoader } from "@/components/ui/generating-loader";
 
 const formSchema = z.object({
   weeklySyllabus: z.string().min(20, "Syllabus must be at least 20 characters long."),
@@ -152,14 +152,7 @@ export default function LessonPlannerPage() {
         </CardHeader>
         <CardContent>
         {isLoading && (
-            <div className="space-y-3 p-4">
-                <Skeleton className="h-5 w-1/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-5 w-1/2 mt-4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-5/6" />
-            </div>
+            <GeneratingLoader>Building your lesson plan...</GeneratingLoader>
         )}
         {!isLoading && lessonPlan && (
             <div className="whitespace-pre-wrap text-sm p-4 bg-muted rounded-lg">
