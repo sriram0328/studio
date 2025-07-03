@@ -84,9 +84,9 @@ export default function VisualAidPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
-              <CardTitle className="font-headline">Visual Aid Generator</CardTitle>
+              <CardTitle className="font-headline">Step-by-Step Visual Aid</CardTitle>
               <CardDescription>
-                Generate a blackboard-friendly sketch from a text prompt.
+                Generate a simple, 4-step drawing guide for any topic.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -95,11 +95,11 @@ export default function VisualAidPage() {
                 name="prompt"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Visual Aid Prompt</FormLabel>
+                    <FormLabel>Drawing Guide Prompt</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <Input
-                          placeholder="e.g., Draw the water cycle. Or, click the mic to speak."
+                          placeholder="e.g., A simple house. Or, click the mic to speak."
                           {...field}
                           disabled={isLoading || isListening}
                           className={hasRecognitionSupport ? "pr-10" : ""}
@@ -138,7 +138,7 @@ export default function VisualAidPage() {
                     Generating...
                   </>
                 ) : (
-                  "Generate Sketch"
+                  "Generate Guide"
                 )}
               </Button>
             </CardFooter>
@@ -148,30 +148,31 @@ export default function VisualAidPage() {
       
       <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Generated Visual</CardTitle>
-            <CardDescription>Your generated sketch will appear below.</CardDescription>
+            <CardTitle className="font-headline">Generated Drawing Guide</CardTitle>
+            <CardDescription>Your 4-step guide will appear below.</CardDescription>
           </CardHeader>
           <CardContent className="flex items-center justify-center bg-card aspect-square rounded-lg p-4">
-            {isLoading && <GeneratingLoader>Sketching your visual aid...</GeneratingLoader>}
+            {isLoading && <GeneratingLoader>Building your drawing guide...</GeneratingLoader>}
             {!isLoading && imageUrl && (
                 <Image
                     src={imageUrl}
-                    alt="Generated visual aid"
+                    alt="Generated 4-step drawing guide"
                     width={512}
                     height={512}
                     className="rounded-lg object-contain"
+                    data-ai-hint="drawing guide"
                 />
             )}
             {!isLoading && !imageUrl && (
                 <div className="flex items-center justify-center h-full w-full bg-muted/50 rounded-lg">
-                    <p className="text-muted-foreground">Your sketch will appear here.</p>
+                    <p className="text-muted-foreground">Your guide will appear here.</p>
                 </div>
             )}
           </CardContent>
           {imageUrl && (
             <CardFooter>
                 <Button variant="outline" asChild>
-                    <a href={imageUrl} download="sahayak-ai-visual.png">
+                    <a href={imageUrl} download="sriha-ai-visual-guide.png">
                         <Download className="mr-2 h-4 w-4" />
                         Download
                     </a>
