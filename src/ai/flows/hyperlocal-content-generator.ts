@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview Generates culturally relevant stories in the local language.
+ * @fileOverview Generates culturally relevant stories in the local language, with a matching illustration.
  *
  * - generateHyperlocalContent - A function that handles the content generation process.
  * - GenerateHyperlocalContentInput - The input type for the generateHyperlocalContent function.
@@ -18,6 +18,7 @@ export type GenerateHyperlocalContentInput = z.infer<typeof GenerateHyperlocalCo
 
 const GenerateHyperlocalContentOutputSchema = z.object({
   story: z.string().describe('The generated story in the local language.'),
+  imageUrl: z.string().describe('A data URI of an illustration for the story.'),
 });
 export type GenerateHyperlocalContentOutput = z.infer<typeof GenerateHyperlocalContentOutputSchema>;
 
@@ -27,10 +28,10 @@ export async function generateHyperlocalContent(
   return generateHyperlocalContentFlow(input);
 }
 
-const prompt = ai.definePrompt({
+const storyPrompt = ai.definePrompt({
   name: 'generateHyperlocalContentPrompt',
   input: {schema: GenerateHyperlocalContentInputSchema},
-  output: {schema: GenerateHyperlocalContentOutputSchema},
+  output: {schema: z.object({ story: z.string().describe('The generated story in the local language.') })},
   prompt: `You are a storyteller specializing in creating culturally relevant stories for children in India.
 
   Please generate a story in the following language: {{{language}}}.
@@ -46,7 +47,37 @@ const generateHyperlocalContentFlow = ai.defineFlow(
     outputSchema: GenerateHyperlocalContentOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    // 1. Generate story
+    const { output: storyOutput } = await storyPrompt(input);
+    if (!storyOutput?.story) {
+        throw new Error('Failed to generate a story.');
+    }
+    const story = storyOutput.story;
+
+    // 2. Generate image based on the story
+    const imageGenerationPrompt = `A cute, child-friendly, simple illustration for the following story. The style should be simple, like a coloring book or a simple cartoon. Story: ${story}`;
+
+    const { media } = await ai.generate({
+        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        prompt: imageGenerationPrompt,
+        config: {
+            responseModalities: ['TEXT', 'IMAGE'],
+        },
+    });
+
+    if (!media?.url) {
+        // Fallback to a placeholder if image generation fails
+        console.warn("Image generation failed, using placeholder.");
+        return {
+          story: story,
+          imageUrl: 'https://placehold.co/512x288.png', // aspect-video
+        }
+    }
+
+    // 3. Return both
+    return {
+        story: story,
+        imageUrl: media.url,
+    };
   }
 );

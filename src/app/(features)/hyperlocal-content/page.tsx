@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -36,9 +37,14 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+type GeneratedContent = {
+  story: string;
+  imageUrl: string;
+};
+
 export default function HyperlocalContentPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [story, setStory] = useState<string | null>(null);
+  const [generatedContent, setGeneratedContent] = useState<GeneratedContent | null>(null);
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
 
@@ -67,11 +73,11 @@ export default function HyperlocalContentPage() {
 
   const onSubmit = (data: FormValues) => {
     setIsLoading(true);
-    setStory(null);
+    setGeneratedContent(null);
     setTimeout(async () => {
       try {
         const result = await generateHyperlocalContent(data);
-        setStory(result.story);
+        setGeneratedContent(result);
       } catch (error) {
         console.error(error);
         toast({
@@ -93,7 +99,7 @@ export default function HyperlocalContentPage() {
             <CardHeader>
               <CardTitle className="font-headline">Hyperlocal Content Generator</CardTitle>
               <CardDescription>
-                Generate a culturally relevant story in a local language.
+                Generate a culturally relevant story in a local language, with a custom illustration.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -177,22 +183,36 @@ export default function HyperlocalContentPage() {
         </Form>
       </Card>
       
-      <Card className="min-h-[300px]">
+      <Card>
         <CardHeader>
           <CardTitle className="font-headline">Generated Story</CardTitle>
-          <CardDescription>Your story will appear here once generated.</CardDescription>
+          <CardDescription>Your story and illustration will appear here.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {isLoading && (
-            <GeneratingLoader>Crafting your story...</GeneratingLoader>
-          )}
-          {story && (
-            <div className="p-4 bg-muted rounded-lg whitespace-pre-wrap text-sm">
-              {story}
+            <div className="p-6">
+              <GeneratingLoader>Crafting your story and illustration...</GeneratingLoader>
             </div>
           )}
-          {!isLoading && !story && (
-             <div className="flex items-center justify-center h-48 text-center text-muted-foreground">
+          {generatedContent && (
+             <div className="flex flex-col">
+              <div className="bg-muted aspect-video flex items-center justify-center">
+                <Image
+                  src={generatedContent.imageUrl}
+                  alt="Generated story illustration"
+                  width={512}
+                  height={288}
+                  className="w-full h-full object-cover rounded-t-lg"
+                  data-ai-hint="story illustration"
+                />
+              </div>
+              <div className="p-6 pt-4 bg-background rounded-b-lg whitespace-pre-wrap text-sm">
+                {generatedContent.story}
+              </div>
+            </div>
+          )}
+          {!isLoading && !generatedContent && (
+             <div className="flex items-center justify-center h-48 text-center text-muted-foreground p-6">
                 <p>Waiting for story prompt...</p>
              </div>
           )}
