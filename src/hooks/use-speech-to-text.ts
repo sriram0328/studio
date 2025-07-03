@@ -20,12 +20,11 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
   // preventing re-initialization of the SpeechRecognition instance.
   const propsRef = useRef(props);
   propsRef.current = props;
-  
-  // This ref will hold the transcript that has been finalized.
-  const finalTranscriptRef = useRef('');
+
+  // This ref will hold the final, confirmed transcript for use in command mode.
+  const commandTranscriptRef = useRef('');
 
   useEffect(() => {
-    // Check for browser support
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognitionAPI) {
       setHasRecognitionSupport(false);
@@ -39,9 +38,8 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     const isTranscriptMode = !!propsRef.current.onTranscript;
     const isCommandMode = !!propsRef.current.onCommand;
 
-    // Configure recognition based on the mode
-    recognition.continuous = isTranscriptMode; // Keep listening in transcript mode
-    recognition.interimResults = isTranscriptMode; // Get results as they come in
+    recognition.continuous = isTranscriptMode;
+    recognition.interimResults = isTranscriptMode;
     recognition.lang = 'en-US';
 
     recognition.onstart = () => {
@@ -50,25 +48,25 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     };
 
     recognition.onresult = (event: any) => {
+      // Rebuild the transcript from scratch on every result event.
+      // This is the most robust way to prevent duplication.
+      let final_transcript = '';
       let interim_transcript = '';
 
-      // The `resultIndex` tells us where the new results begin.
-      // We process from there to the end of the results list.
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        const transcript_part = event.results[i][0].transcript;
-
+      for (let i = 0; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
-          // If a result is final, append it to our stored final transcript.
-          finalTranscriptRef.current += transcript_part;
+          final_transcript += event.results[i][0].transcript;
         } else {
-          // Otherwise, it's an interim result.
-          interim_transcript += transcript_part;
+          interim_transcript += event.results[i][0].transcript;
         }
       }
 
-      // In transcript mode, update the UI with the combination of final and interim results.
+      // Store the final part for command mode usage in onend.
+      commandTranscriptRef.current = final_transcript.trim();
+
+      // In transcript mode, update the UI with the full, combined transcript.
       if (isTranscriptMode) {
-        propsRef.current.onTranscript?.(finalTranscriptRef.current + interim_transcript);
+        propsRef.current.onTranscript?.((final_transcript + interim_transcript).trim());
       }
     };
 
@@ -76,14 +74,16 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
       setIsListening(false);
       propsRef.current.onListen?.(false);
       
-      // In command mode, we only care about the final transcript after listening stops.
-      if (isCommandMode && finalTranscriptRef.current) {
-        propsRef.current.onCommand?.(finalTranscriptRef.current.trim());
+      // In command mode, process the final transcript when listening stops.
+      if (isCommandMode && commandTranscriptRef.current) {
+        propsRef.current.onCommand?.(commandTranscriptRef.current);
       }
+      
+      // Clear the ref for the next session.
+      commandTranscriptRef.current = '';
     };
 
     recognition.onerror = (event: any) => {
-      // Ignore common, non-critical errors.
       if (event.error !== 'no-speech' && event.error !== 'not-allowed' && event.error !== 'aborted') {
         console.error('Speech recognition error:', event.error);
       }
@@ -91,18 +91,20 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
       propsRef.current.onListen?.(false);
     };
 
-    // Cleanup: ensure recognition stops if the component unmounts.
     return () => {
       if (recognitionRef.current) {
         recognitionRef.current.stop();
       }
     };
-  }, []); // This effect should only run once to initialize the recognition object.
+  }, []); // Effect runs only once on mount.
 
   const startListening = useCallback(() => {
     if (recognitionRef.current && !isListening) {
-      // Reset the final transcript at the beginning of a new listening session.
-      finalTranscriptRef.current = ''; 
+      // Clear any previous transcript before starting.
+      commandTranscriptRef.current = '';
+      if (propsRef.current.onTranscript) {
+        propsRef.current.onTranscript('');
+      }
       try {
         recognitionRef.current.start();
       } catch (e) {
