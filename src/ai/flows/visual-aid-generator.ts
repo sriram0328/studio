@@ -2,7 +2,7 @@
 'use server';
 
 /**
- * @fileOverview Generates blackboard-friendly, 4-step drawing guides from text prompts.
+ * @fileOverview Generates blackboard-friendly sketches from text prompts.
  *
  * - generateVisualAid - A function that generates a visual aid.
  * - GenerateVisualAidInput - The input type for the generateVisualAid function.
@@ -18,7 +18,7 @@ const GenerateVisualAidInputSchema = z.object({
 export type GenerateVisualAidInput = z.infer<typeof GenerateVisualAidInputSchema>;
 
 const GenerateVisualAidOutputSchema = z.object({
-  mediaUrl: z.string().describe('The data URI of the generated image, which contains the 4-step guide.'),
+  mediaUrl: z.string().describe('The data URI of the generated sketch image.'),
 });
 export type GenerateVisualAidOutput = z.infer<typeof GenerateVisualAidOutputSchema>;
 
@@ -33,11 +33,11 @@ const generateVisualAidFlow = ai.defineFlow(
     outputSchema: GenerateVisualAidOutputSchema,
   },
   async input => {
-    const guidePrompt = `A simple, 4-step, blackboard-friendly, minimalist line-art drawing tutorial for children on how to draw: '${input.prompt}'. The output must be a single image containing four distinct panels, clearly numbered 1 to 4. Each panel should show a progressive step in the drawing process, starting from basic shapes and ending with the final drawing. The style should be extremely simple, like a sketch on a whiteboard.`;
+    const sketchPrompt = `A simple, blackboard-friendly, minimalist line-art sketch for children of: '${input.prompt}'. The style should be extremely simple, like a sketch on a whiteboard, with clean lines and no color.`;
     
     const {media} = await ai.generate({
       model: 'googleai/gemini-2.0-flash-preview-image-generation',
-      prompt: guidePrompt,
+      prompt: sketchPrompt,
       config: {
         responseModalities: ['TEXT', 'IMAGE'],
       },
