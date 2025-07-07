@@ -4,8 +4,10 @@ import {
   BookText,
   BotMessageSquare,
   FileImage,
+  HelpCircle,
   LayoutGrid,
   ListTodo,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,6 +40,13 @@ const features = [
     href: '/knowledge-assistant',
     icon: <BotMessageSquare className="w-8 h-8 text-primary" />,
     cta: 'Ask a Question',
+  },
+  {
+    title: 'Ask Later',
+    description: 'Capture student questions and get AI answers later.',
+    href: '/ask-later',
+    icon: <MessageSquarePlus className="w-8 h-8 text-primary" />,
+    cta: 'Open Queue',
   },
   {
     title: 'Visual Aids',
@@ -96,7 +105,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
                 <div className="p-4 rounded-full bg-secondary">
-                    <ArrowRight className="w-8 h-8 text-muted-foreground" />
+                    <HelpCircle className="w-8 h-8 text-muted-foreground" />
                 </div>
             </CardContent>
         </Card>
