@@ -19,7 +19,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Sparkles, Play, Pause, AlertCircle, HelpCircle } from "lucide-react";
+import { Loader2, Mic, MicOff, Play, Pause, AlertCircle, HelpCircle } from "lucide-react";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +30,7 @@ const formSchema = z.object({
 });
 type FormValues = z.infer<typeof formSchema>;
 
-type QuestionStatus = "pending" | "processing" | "answered" | "error";
+type QuestionStatus = "processing" | "answered" | "error";
 
 type QueuedQuestion = {
   id: string;
@@ -68,39 +68,35 @@ export default function AskLaterPage() {
     }
   };
 
-  // Add question to queue
+  // Add question to queue and trigger generation automatically
   const onSubmit = (data: FormValues) => {
+    const newQuestionId = crypto.randomUUID();
     const newQuestion: QueuedQuestion = {
-      id: crypto.randomUUID(),
+      id: newQuestionId,
       questionText: data.questionText,
-      status: "pending",
+      status: "processing", // Immediately set to processing
     };
+
     setQuestionQueue((prev) => [newQuestion, ...prev]);
     form.reset();
-    toast({ title: "Question Added", description: "Your question has been added to the queue." });
-  };
-  
-  // Generate answer for a question
-  const handleGenerateAnswer = async (questionId: string) => {
-    setQuestionQueue(prev => prev.map(q => q.id === questionId ? { ...q, status: 'processing' } : q));
-    
-    const question = questionQueue.find(q => q.id === questionId);
-    if (!question) return;
 
-    try {
-      const result = await generateAnswerForLater({ question: question.questionText });
-      setQuestionQueue(prev => prev.map(q => q.id === questionId ? {
-        ...q,
-        status: 'answered',
-        answerText: result.answer,
-        answerImageUrl: result.imageUrl,
-        answerAudioUri: result.audioDataUri,
-      } : q));
-    } catch (error) {
-      console.error("Failed to generate answer:", error);
-      toast({ variant: 'destructive', title: "Generation Failed", description: "Couldn't generate an answer for this question." });
-      setQuestionQueue(prev => prev.map(q => q.id === questionId ? { ...q, status: 'error' } : q));
-    }
+    // Fire-and-forget the generation process
+    (async () => {
+      try {
+        const result = await generateAnswerForLater({ question: newQuestion.questionText });
+        setQuestionQueue(prev => prev.map(q => q.id === newQuestionId ? {
+          ...q,
+          status: 'answered',
+          answerText: result.answer,
+          answerImageUrl: result.imageUrl,
+          answerAudioUri: result.audioDataUri,
+        } : q));
+      } catch (error) {
+        console.error("Failed to generate answer:", error);
+        toast({ variant: 'destructive', title: "Generation Failed", description: "Couldn't generate an answer for this question." });
+        setQuestionQueue(prev => prev.map(q => q.id === newQuestionId ? { ...q, status: 'error' } : q));
+      }
+    })();
   };
   
   // Audio playback logic
@@ -176,7 +172,7 @@ export default function AskLaterPage() {
       <Card className="lg:col-span-2 min-h-[500px]">
         <CardHeader>
           <CardTitle className="font-headline">Question Queue</CardTitle>
-          <CardDescription>Review questions and generate answers when you're ready.</CardDescription>
+          <CardDescription>Questions are answered automatically and will appear here.</CardDescription>
         </CardHeader>
         <CardContent>
           {questionQueue.length === 0 ? (
@@ -194,7 +190,6 @@ export default function AskLaterPage() {
                         <div className="flex-1 truncate">{q.questionText}</div>
                         <Badge variant={
                             q.status === 'answered' ? 'default' : 
-                            q.status === 'pending' ? 'secondary' : 
                             q.status === 'error' ? 'destructive' : 'outline'
                         } className="capitalize ml-auto mr-2">
                             {q.status === 'processing' ? <Loader2 className="w-4 h-4 animate-spin"/> : q.status}
@@ -202,11 +197,6 @@ export default function AskLaterPage() {
                     </div>
                   </AccordionTrigger>
                   <AccordionContent>
-                    {q.status === 'pending' && (
-                      <Button onClick={() => handleGenerateAnswer(q.id)}>
-                        <Sparkles className="mr-2 h-4 w-4" /> Generate Answer
-                      </Button>
-                    )}
                     {q.status === 'processing' && (
                         <div className="p-4">
                             <GeneratingLoader>Thinking of a simple explanation...</GeneratingLoader>
