@@ -73,11 +73,11 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     recognition.onend = () => {
       setIsListening(false);
       propsRef.current.onListen?.(false);
-      // For command mode, we process the result in onresult and stop there.
-      // For transcript mode, onend just signifies the end of a session.
     };
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      // These errors are not true errors, but rather user actions.
+      // e.g., user clicks mic but doesn't speak, or denies permissions.
       if (event.error !== 'no-speech' && event.error !== 'not-allowed' && event.error !== 'aborted') {
         console.error('Speech recognition error:', event.error);
       }
