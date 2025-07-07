@@ -160,7 +160,7 @@ export default function KnowledgeAssistantPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-10rem)] max-h-[700px] bg-card border rounded-lg shadow-sm">
+    <div className="flex flex-col flex-1 bg-card border rounded-lg shadow-sm overflow-hidden">
       <audio ref={audioRef} className="hidden" />
       <div className="p-4 border-b">
           <h1 className="text-xl font-bold font-headline">Knowledge Assistant</h1>
@@ -208,12 +208,12 @@ export default function KnowledgeAssistantPage() {
                     >
                       {playingMessageId === message.id ? (
                         <>
-                          <Pause className="h-4 w-4" />
+                          <Pause className="mr-2 h-4 w-4" />
                           <span>Pause</span>
                         </>
                       ) : (
                         <>
-                          <Play className="h-4 w-4" />
+                          <Play className="mr-2 h-4 w-4" />
                           <span>Play</span>
                         </>
                       )}

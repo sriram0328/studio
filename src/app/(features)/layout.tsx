@@ -194,7 +194,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           )}
         </header>
-        <main className="p-4 bg-background lg:p-6">{children}</main>
+        <main className="flex flex-col flex-1 p-4 bg-background lg:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

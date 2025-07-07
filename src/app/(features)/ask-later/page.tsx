@@ -169,7 +169,7 @@ export default function AskLaterPage() {
         </Form>
       </Card>
 
-      <Card className="lg:col-span-2 min-h-[500px]">
+      <Card className="lg:col-span-2 min-h-[60vh]">
         <CardHeader>
           <CardTitle className="font-headline">Question Queue</CardTitle>
           <CardDescription>Questions are answered automatically and will appear here.</CardDescription>
