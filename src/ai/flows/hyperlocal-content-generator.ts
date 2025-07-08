@@ -47,37 +47,51 @@ const generateHyperlocalContentFlow = ai.defineFlow(
     outputSchema: GenerateHyperlocalContentOutputSchema,
   },
   async input => {
-    // 1. Generate story
-    const { output: storyOutput } = await storyPrompt(input);
-    if (!storyOutput?.story) {
-        throw new Error('Failed to generate a story.');
+    let story: string;
+    try {
+      // 1. Generate story
+      const { output: storyOutput } = await storyPrompt(input);
+      if (!storyOutput?.story) {
+          throw new Error('Failed to generate a story.');
+      }
+      story = storyOutput.story;
+    } catch (error) {
+        console.error("Story generation failed:", error);
+        // Re-throw a more specific, user-friendly error message for overload cases.
+        if (error instanceof Error && (error.message.includes('503') || error.message.includes('overloaded'))) {
+            throw new Error("The AI model is currently busy. Please try again in a moment.");
+        }
+        // For other errors, re-throw a generic failure message.
+        throw new Error('Failed to generate a story. Please try again.');
     }
-    const story = storyOutput.story;
 
     // 2. Generate image based on the story
     const imageGenerationPrompt = `A cute, child-friendly, simple illustration for the following story. The style should be simple, like a coloring book or a simple cartoon. Story: ${story}`;
 
-    const { media } = await ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: imageGenerationPrompt,
-        config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-        },
-    });
+    // Gracefully handle image generation failure with a fallback.
+    try {
+        const { media } = await ai.generate({
+            model: 'googleai/gemini-2.0-flash-preview-image-generation',
+            prompt: imageGenerationPrompt,
+            config: {
+                responseModalities: ['TEXT', 'IMAGE'],
+            },
+        });
 
-    if (!media?.url) {
-        // Fallback to a placeholder if image generation fails
-        console.warn("Image generation failed, using placeholder.");
-        return {
-          story: story,
-          imageUrl: 'https://placehold.co/512x288.png', // aspect-video
+        if (media?.url) {
+             return {
+                story: story,
+                imageUrl: media.url,
+            };
         }
+    } catch (imageError) {
+        console.warn("Image generation failed, using placeholder.", imageError);
     }
-
-    // 3. Return both
+    
+    // Fallback for image generation failure
     return {
-        story: story,
-        imageUrl: media.url,
-    };
+      story: story,
+      imageUrl: 'https://placehold.co/512x288.png', // aspect-video
+    }
   }
 );

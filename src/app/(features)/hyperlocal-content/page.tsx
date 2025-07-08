@@ -78,12 +78,12 @@ export default function HyperlocalContentPage() {
       try {
         const result = await generateHyperlocalContent(data);
         setGeneratedContent(result);
-      } catch (error) {
+      } catch (error: any) {
         console.error(error);
         toast({
           variant: "destructive",
           title: "Error",
-          description: "Failed to generate content. Please try again.",
+          description: error.message || "Failed to generate content. Please try again.",
         });
       } finally {
         setIsLoading(false);
