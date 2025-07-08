@@ -45,8 +45,24 @@ const knowledgeAssistantFlow = ai.defineFlow(
     inputSchema: KnowledgeAssistantInputSchema,
     outputSchema: KnowledgeAssistantOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    try {
+      const { output } = await prompt(input);
+      if (!output) {
+        throw new Error('The model failed to generate a response.');
+      }
+      return output;
+    } catch (error) {
+      console.error('Knowledge Assistant flow failed:', error);
+      if (
+        error instanceof Error &&
+        (error.message.includes('503') || error.message.includes('overloaded'))
+      ) {
+        throw new Error(
+          'The AI model is currently busy. Please try again in a moment.'
+        );
+      }
+      throw new Error('Failed to get an answer. Please try again.');
+    }
   }
 );
