@@ -1,74 +1,67 @@
-# Sriha: Your AI Co-Teacher
-
-This document outlines the project proposal for Sriha, an AI-powered teaching partner.
-
-## 1. About The Project
-
-Sriha is an AI-powered teaching partner designed to assist educators, particularly in diverse and multilingual environments. It provides a suite of tools to generate culturally relevant content, create differentiated learning materials, and offer real-time assistance, thereby reducing teacher workload and enhancing the learning experience for students. The entire application is navigable via voice commands, making it highly accessible in a classroom setting.
+# Agentic AI Day Idea Deck Submission
 
 ---
 
-## 2. The Opportunity
+### **Team Details**
 
-### How is it different?
-
-While many AI education tools exist, Sriha focuses specifically on the challenges of hyperlocal and under-resourced classrooms. Its emphasis on local languages, cultural context, and accessibility from basic inputs (like a photo of a textbook or a voice prompt) sets it apart. It operates as a voice-first co-teacher, creating a more natural and interactive experience.
-
-### How does it solve the problem?
-
-It addresses the lack of customized, culturally relevant teaching materials and the difficulty of catering to diverse learning levels within a single classroom. By automating time-consuming tasks, it frees up teachers to focus more on direct student interaction.
-
-### Unique Selling Proposition (USP)
-
-The USP is its suite of tools designed for immediate, practical classroom application with minimal technical overhead for the teacher. The combination of voice input, image-to-worksheet generation, AI-powered illustrations, text-to-speech, and hyperlocal content in a single platform is its key differentiator.
+*   **a. Team name:** Team Sahayak
+*   **b. Team leader name:** [Insert team lead's name]
+*   **c. Problem statement:** In many parts of the world, a single teacher is often responsible for a multi-grade classroom with students at widely different learning levels and from diverse linguistic backgrounds. These educators face immense pressure to create personalized, culturally relevant teaching materials with limited time and resources, leading to teacher burnout and widening educational gaps.
 
 ---
 
-## 3. Features
+### **Brief about the idea**
 
-Sriha offers a range of features to empower educators:
-
-- **Hyperlocal Content Generator**: Generate culturally relevant stories in local languages, complete with a unique, AI-generated illustration for each story.
-- **Differentiated Worksheets from Image**: Generate three tiers of worksheets (Easy, Intermediate, Advanced) simply by uploading a photo of a textbook page.
-- **Knowledge Assistant**: A conversational AI that answers student questions with simple explanations and analogies. The assistant can also read its answers aloud using Text-to-Speech (TTS).
-- **Visual Aid Generator**: Generate simple, blackboard-friendly SVG sketches from a text prompt to help explain concepts visually.
-- **Auto Lesson Planner**: Automatically generate a detailed, time-structured lesson plan from a weekly syllabus.
-
-### Future Ideas
-
-- **Audio Reading Assessment**: Assess student reading fluency by comparing their voice input to a script.
-- **Gamified Learning Mini-App**: Host interactive learning games based on generated content.
+We propose **Sahayak.AI**, an agentic AI co-teacher designed to be a teacher's most reliable partner in the classroom. Accessed through a simple, voice-first interface on a basic smartphone or tablet, Sahayak.AI will empower educators by automating the creation of hyperlocal teaching content, differentiated learning materials, and visual aids. Our solution aims to drastically reduce teacher workload and make learning more engaging and effective for every student, regardless of their background or learning pace.
 
 ---
 
-## 4. Technologies Used
+### **Opportunities**
 
-- **Frontend**: Next.js, React, TypeScript
-- **Styling**: Tailwind CSS, ShadCN UI
-- **Generative AI**: Firebase Genkit with Google's Gemini models (including Gemini Pro Vision, Gemini Pro, Gemini TTS and an experimental Image Generation model)
-- **Voice Commands**: Web Speech API for hands-free navigation and input.
-- **Hosting**: Firebase App Hosting
+*   **How different is it from existing solutions?**
+    While many AI education tools exist, they are often generic and not suited for low-resource, multilingual environments. Sahayak.AI's key differentiator will be its "hyperlocal" focus—generating content in local languages that reflects regional culture. Its ability to work from simple inputs like a voice command or a photo of a textbook page makes it uniquely accessible.
+*   **How does it solve the problem effectively?**
+    By automating the most time-consuming aspects of lesson preparation, Sahayak.AI will free up teachers to focus on what they do best: teaching and interacting with students. It will provide targeted materials for different learning levels within the same class, directly addressing the challenge of differentiation.
+*   **What is the unique selling point (USP) of your approach?**
+    The core USP is a suite of integrated, voice-first tools designed for immediate, practical classroom application with minimal technical overhead. The platform will combine a Hyperlocal Content Generator, Image-to-Worksheet creator, and an on-demand Knowledge Assistant into a single, cohesive experience, acting as a true AI co-teacher.
 
 ---
 
-## 5. High-Level Architecture
+### **List of features offered by the solution**
 
-```
-+----------------+      +---------------------+      +------------------------+
-|   User's       | ---->|  Firebase App       | ---->|   Genkit Flows         |
-|   Device       |      |  Hosting (Next.js)  |      |   (Server Actions)     |
-| (Browser)      |      |                     |      |                        |
-+----------------+      +---------------------+      +-----------+------------+
-                                                            |
-                                                            |
-                                                            v
-                                                     +------------------------+
-                                                     |   Google AI (Gemini)   |
-                                                     |                        |
-                                                     +------------------------+
-```
+*   **Hyperlocal Content Generator:** Will generate culturally relevant stories and content in various local languages based on a simple voice or text prompt from the teacher.
+*   **Differentiated Worksheets from Image:** Will allow teachers to upload a photo of a textbook page and automatically generate tiered worksheets (e.g., easy, intermediate, advanced).
+*   **Agentic Knowledge Assistant:** A conversational AI that can answer student questions with simple explanations and analogies. It will be designed to use tools, like web search, to answer questions about current events or topics outside its initial training.
+*   **Visual Aid Generator:** Will generate simple, blackboard-friendly sketches or stepwise drawing guides from text prompts to help explain concepts visually.
+*   **Auto Lesson Planner:** A tool to generate time-structured, level-wise lesson plans from a weekly syllabus provided by the teacher.
+*   **"Ask Later" Memory System:** Will enable teachers to capture student questions during class and receive AI-generated answers later, ensuring no child's curiosity is overlooked.
 
-1.  **User's Device**: The teacher interacts with the Next.js application in their browser, using voice or touch.
-2.  **Firebase App Hosting**: Hosts the static assets and server-side logic of the Next.js application.
-3.  **Genkit Flows**: Server Actions in the Next.js app invoke Genkit flows for all AI functionality.
-4.  **Google AI (Gemini)**: The Genkit flows make calls to the Gemini models to perform tasks like content generation, image analysis, and text-to-speech.
+---
+
+### **Process Flow Diagram or Use-Case Diagram**
+
+The process flow will be designed for simplicity. For example, for the **Differentiated Worksheets** feature:
+1.  The teacher selects the "Generate Worksheets" tool.
+2.  They are prompted to take or upload a photo of a textbook page.
+3.  The system sends the image to a Genkit flow where an AI model analyzes the content.
+4.  The AI returns three distinct worksheets (Easy, Intermediate, Advanced) based on the concepts identified.
+5.  The teacher can review, print, or share the worksheets directly from the app.
+
+---
+
+### **Technologies to be used in the solution**
+
+*   **Frontend:** We plan to use Next.js with React and TypeScript for a modern, performant, and type-safe user interface.
+*   **Styling:** We will utilize Tailwind CSS and ShadCN UI components for rapid development of a clean and accessible design system.
+*   **Generative AI:** The core of our solution will be built with Firebase Genkit, allowing us to orchestrate calls to Google's Gemini models (including Gemini Pro Vision for image analysis and Gemini Pro for text).
+*   **Backend & Hosting:** We intend to use Firebase App Hosting for scalable, secure deployment of the Next.js application.
+
+---
+
+### **Architecture Diagram of the Proposed Solution**
+
+Our proposed architecture is streamlined for efficiency and scalability:
+1.  **Client (Browser):** A Next.js front-end application running on the teacher's device.
+2.  **Hosting & Server-Side Logic (Firebase App Hosting):** The Next.js app will be hosted on Firebase. We will leverage Next.js Server Actions to securely call our backend logic.
+3.  **AI Orchestration (Genkit Flows):** These server-side flows, managed by Genkit, will handle all interactions with the AI models, such as processing prompts, interpreting images, and structuring the output.
+4.  **AI Models (Google AI):** The Genkit flows will interface with various Gemini models to perform the required generative tasks (text, image analysis, etc.).
