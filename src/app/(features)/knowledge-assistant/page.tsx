@@ -79,7 +79,6 @@ export default function KnowledgeAssistantPage() {
   const handlePlayPause = (message: Message) => {
     if (!audioRef.current || !message.audioDataUri) return;
     
-    // If another message is playing, pause it first.
     if (playingMessageId && playingMessageId !== message.id) {
         audioRef.current.pause();
     }
@@ -108,16 +107,14 @@ export default function KnowledgeAssistantPage() {
       setPlayingMessageId(null);
     }
 
-    setTimeout(async () => {
+    (async () => {
       const assistantMessageId = crypto.randomUUID();
       try {
-        // Step 1: Get the text answer from the knowledge assistant.
         const result = await knowledgeAssistant({
           question: data.question,
           language: "English",
         });
 
-        // Step 2: Immediately display the text answer to the user.
         const assistantMessage: Message = { 
           id: assistantMessageId, 
           role: "assistant", 
@@ -126,10 +123,8 @@ export default function KnowledgeAssistantPage() {
         setMessages((prev) => [...prev, assistantMessage]);
         setIsLoading(false);
 
-        // Step 3: Generate the speech in the background.
         try {
           const speechResult = await generateSpeech(result.answer);
-          // Step 4: Update the existing message with the audio data.
           setMessages((prev) => 
             prev.map(msg => 
               msg.id === assistantMessageId 
@@ -156,11 +151,11 @@ export default function KnowledgeAssistantPage() {
         setMessages((prev) => prev.filter((msg) => msg.id !== userMessageId));
         setIsLoading(false);
       }
-    }, 0);
+    })();
   };
 
   return (
-    <div className="flex flex-col flex-1 bg-card border rounded-lg shadow-sm overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-8rem)] bg-card border rounded-lg shadow-sm overflow-hidden">
       <audio ref={audioRef} className="hidden" />
       <div className="p-4 border-b">
           <h1 className="text-xl font-bold font-headline">Knowledge Assistant</h1>
@@ -304,3 +299,5 @@ export default function KnowledgeAssistantPage() {
     </div>
   );
 }
+
+    

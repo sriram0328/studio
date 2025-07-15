@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -76,7 +77,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((feature) => (
           <Card key={feature.title} className="flex flex-col transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg">
             <CardHeader className="flex flex-row items-start gap-4">
@@ -96,7 +97,7 @@ export default function DashboardPage() {
             </CardFooter>
           </Card>
         ))}
-        <Card className="flex flex-col items-center justify-center p-6 text-center border-dashed md:col-span-2 lg:col-span-1">
+        <Card className="flex flex-col items-center justify-center p-6 text-center border-dashed sm:col-span-2 lg:col-span-1">
             <CardHeader>
                 <CardTitle className="font-headline">More Tools Coming Soon</CardTitle>
                 <CardDescription>
@@ -113,3 +114,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

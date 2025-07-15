@@ -53,7 +53,6 @@ export default function AskLaterPage() {
     defaultValues: { questionText: "" },
   });
 
-  // Speech to text setup
   const { startListening, stopListening, hasRecognitionSupport } = useSpeechToText({
     onTranscript: (transcript) => form.setValue("questionText", transcript, { shouldValidate: true }),
     onListen: setIsListening,
@@ -68,19 +67,17 @@ export default function AskLaterPage() {
     }
   };
 
-  // Add question to queue and trigger generation automatically
   const onSubmit = (data: FormValues) => {
     const newQuestionId = crypto.randomUUID();
     const newQuestion: QueuedQuestion = {
       id: newQuestionId,
       questionText: data.questionText,
-      status: "processing", // Immediately set to processing
+      status: "processing",
     };
 
     setQuestionQueue((prev) => [newQuestion, ...prev]);
     form.reset();
 
-    // Fire-and-forget the generation process
     (async () => {
       try {
         const result = await generateAnswerForLater({ question: newQuestion.questionText });
@@ -99,7 +96,6 @@ export default function AskLaterPage() {
     })();
   };
   
-  // Audio playback logic
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -169,7 +165,7 @@ export default function AskLaterPage() {
         </Form>
       </Card>
 
-      <Card className="lg:col-span-2 min-h-[60vh]">
+      <Card className="lg:col-span-2 min-h-full">
         <CardHeader>
           <CardTitle className="font-headline">Question Queue</CardTitle>
           <CardDescription>Questions are answered automatically and will appear here.</CardDescription>
@@ -234,3 +230,5 @@ export default function AskLaterPage() {
     </div>
   );
 }
+
+    

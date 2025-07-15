@@ -92,7 +92,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     let targetRoute: string | null = null;
     let matchedFeature: string | null = null;
 
-    // Find the longest matching feature from the routes to improve accuracy
     for (const featureName of Object.keys(featureRoutes)) {
       if (lowerCaseCommand.includes(featureName)) {
         if (!matchedFeature || featureName.length > matchedFeature.length) {
@@ -194,8 +193,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           )}
         </header>
-        <main className="flex flex-col flex-1 p-4 bg-background lg:p-6">{children}</main>
+        <main className="flex-1 p-6 bg-background">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    
