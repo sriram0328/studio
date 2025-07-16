@@ -33,19 +33,60 @@ const getLevelBadge = (level: number) => {
 
 // Mock question/content generators
 const generateQuizQuestions = (level: number): Question[] => {
-    return Array.from({ length: 5 }, (_, i) => {
-        const num1 = Math.floor(Math.random() * (level * 5)) + 1;
-        const num2 = Math.floor(Math.random() * (level * 5)) + 1;
-        const correctAnswer = num1 + num2;
+    return Array.from({ length: 5 }, () => {
+        const operators = ['+', '-', '*', '/'];
+        const operator = operators[Math.floor(Math.random() * operators.length)];
+        let num1, num2, questionText, correctAnswer;
+
+        const maxNum = level * 5;
+
+        switch (operator) {
+            case '+':
+                num1 = Math.floor(Math.random() * maxNum) + 1;
+                num2 = Math.floor(Math.random() * maxNum) + 1;
+                correctAnswer = num1 + num2;
+                questionText = `What is ${num1} + ${num2}?`;
+                break;
+            case '-':
+                const a = Math.floor(Math.random() * maxNum) + 1;
+                const b = Math.floor(Math.random() * maxNum) + 1;
+                num1 = Math.max(a, b);
+                num2 = Math.min(a, b);
+                correctAnswer = num1 - num2;
+                questionText = `What is ${num1} - ${num2}?`;
+                break;
+            case '*':
+                num1 = Math.floor(Math.random() * (level + 4)) + 1; // Smaller numbers for multiplication
+                num2 = Math.floor(Math.random() * 9) + 1;
+                correctAnswer = num1 * num2;
+                questionText = `What is ${num1} × ${num2}?`;
+                break;
+            case '/':
+                const result = Math.floor(Math.random() * (level + 2)) + 1; // Smaller result number
+                num2 = Math.floor(Math.random() * 8) + 2; // Avoid division by 0 or 1
+                num1 = result * num2;
+                correctAnswer = result;
+                questionText = `What is ${num1} ÷ ${num2}?`;
+                break;
+            default: // Fallback to addition
+                num1 = Math.floor(Math.random() * maxNum) + 1;
+                num2 = Math.floor(Math.random() * maxNum) + 1;
+                correctAnswer = num1 + num2;
+                questionText = `What is ${num1} + ${num2}?`;
+        }
+        
         const options = new Set<number>();
         options.add(correctAnswer);
         while(options.size < 4) {
-            options.add(correctAnswer + (Math.floor(Math.random() * 10) - 5) + 1);
+            const randomOption = correctAnswer + (Math.floor(Math.random() * 10) - 5);
+            if (randomOption >= 0) {
+                 options.add(randomOption);
+            }
         }
 
         return {
             type: 'math',
-            questionText: `What is ${num1} + ${num2}?`,
+            questionText: questionText,
             options: Array.from(options).sort(() => Math.random() - 0.5),
             correctAnswer: correctAnswer,
         };
@@ -191,4 +232,3 @@ export default function GamifiedLearningPage() {
         </div>
     );
 }
-
