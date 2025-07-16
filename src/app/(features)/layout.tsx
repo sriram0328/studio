@@ -17,7 +17,6 @@ import {
   MicOff,
   Puzzle,
   Sparkles,
-  Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,7 +42,6 @@ const menuItems = [
   { href: "/ask-later", label: "Ask Later", icon: MessageSquarePlus },
   { href: "/visual-aid", label: "Visual Aids", icon: FileImage },
   { href: "/lesson-planner", label: "Lesson Planner", icon: ListTodo },
-  { href: "/audio-assessment", label: "Audio Assessment", icon: Volume2 },
   { href: "/gamified-learning", label: "Learning Games", icon: Puzzle },
 ];
 
@@ -62,8 +60,6 @@ const featureRoutes: { [key: string]: string } = {
   visuals: "/visual-aid",
   "lesson planner": "/lesson-planner",
   planner: "/lesson-planner",
-  "audio assessment": "/audio-assessment",
-  audio: "/audio-assessment",
   "learning games": "/gamified-learning",
   games: "/gamified-learning",
 };
@@ -154,8 +150,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   }}
                 >
                   <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
+                    <>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -170,8 +168,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {pathname !== "/" && (
               <Button variant="outline" size="sm" asChild>
                 <Link href="/">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Dashboard
+                  <>
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Dashboard
+                  </>
                 </Link>
               </Button>
             )}
@@ -198,5 +198,3 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-
-    

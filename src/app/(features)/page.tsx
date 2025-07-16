@@ -1,4 +1,3 @@
-
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -9,6 +8,7 @@ import {
   LayoutGrid,
   ListTodo,
   MessageSquarePlus,
+  Puzzle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -90,29 +90,30 @@ export default function DashboardPage() {
             <CardFooter className="flex items-end justify-end flex-grow mt-auto">
               <Button asChild variant="ghost" className="text-primary hover:text-primary">
                 <Link href={feature.href}>
-                  {feature.cta}
-                  <ArrowRight className="w-4 h-4 ml-2" />
+                  <>
+                    {feature.cta}
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </>
                 </Link>
               </Button>
             </CardFooter>
           </Card>
         ))}
-        <Card className="flex flex-col items-center justify-center p-6 text-center border-dashed sm:col-span-2 lg:col-span-1">
+        <Card className="flex flex-col items-center justify-center p-6 text-center border-dashed sm:col-span-1 lg:col-span-1">
             <CardHeader>
-                <CardTitle className="font-headline">More Tools Coming Soon</CardTitle>
+                <div className="p-4 rounded-full bg-secondary">
+                    <Puzzle className="w-8 h-8 text-muted-foreground" />
+                </div>
+                <CardTitle className="font-headline">Gamified Learning</CardTitle>
                 <CardDescription>
-                    We're working on Audio Assessments and Gamified Learning!
+                    Interactive games are coming soon!
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="p-4 rounded-full bg-secondary">
-                    <HelpCircle className="w-8 h-8 text-muted-foreground" />
-                </div>
+                <p className="text-sm text-muted-foreground">This feature will let you generate simple games based on your content.</p>
             </CardContent>
         </Card>
       </div>
     </div>
   );
 }
-
-    
