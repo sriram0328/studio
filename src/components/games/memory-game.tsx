@@ -96,7 +96,7 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
                 style={{ transformStyle: 'preserve-3d' }}
               >
                 <div className={cn("transition-opacity duration-200", isFlipped ? 'opacity-100' : 'opacity-0')}>
-                  <Icon className="w-2/3 h-2/3 text-primary" />
+                  <Icon className="w-3/4 h-3/4 text-primary" />
                 </div>
               </div>
             );
