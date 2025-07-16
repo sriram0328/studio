@@ -1,0 +1,108 @@
+
+"use client";
+
+import { useState, useEffect, useMemo } from 'react';
+import { Card as UICard, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { PawPrint, Cat, TreeDeciduous, Sun, Star, Moon, Car, Bus, Home, Sailboat, Fish, Bird, BrainCircuit } from 'lucide-react';
+
+const ICONS: { [key: string]: React.ElementType } = {
+  dog: PawPrint, cat: Cat, tree: TreeDeciduous, sun: Sun, star: Star, moon: Moon,
+  car: Car, bus: Bus, house: Home, boat: Sailboat, fish: Fish, bird: Bird,
+};
+
+export type CardItem = {
+  id: string;
+  type: string;
+};
+
+interface MemoryGameProps {
+  items: CardItem[];
+  onGameComplete: (score: number) => void;
+}
+
+export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
+  const [flippedCards, setFlippedCards] = useState<number[]>([]);
+  const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
+  const [turns, setTurns] = useState(0);
+
+  const gridClass = useMemo(() => {
+    const count = items.length;
+    if (count <= 4) return "grid-cols-2";
+    if (count <= 12) return "grid-cols-4";
+    return "grid-cols-4"; // Max 16 items
+  }, [items.length]);
+
+  useEffect(() => {
+    // Reset game when items change
+    setFlippedCards([]);
+    setMatchedPairs([]);
+    setTurns(0);
+  }, [items]);
+
+  useEffect(() => {
+    if (flippedCards.length === 2) {
+      setTurns(prev => prev + 1);
+      const [firstIndex, secondIndex] = flippedCards;
+      const firstCard = items[firstIndex];
+      const secondCard = items[secondIndex];
+
+      if (firstCard.type === secondCard.type) {
+        setMatchedPairs(prev => [...prev, firstCard.type]);
+      }
+
+      const timeoutId = setTimeout(() => {
+        setFlippedCards([]);
+      }, 1200);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [flippedCards, items]);
+
+  useEffect(() => {
+    if (matchedPairs.length === items.length / 2 && items.length > 0) {
+      const score = Math.max(100 - (turns * 5), 10); // Calculate score based on turns
+      setTimeout(() => onGameComplete(score), 1000);
+    }
+  }, [matchedPairs, items, turns, onGameComplete]);
+
+  const handleCardClick = (index: number) => {
+    if (flippedCards.length >= 2 || flippedCards.includes(index) || matchedPairs.includes(items[index].type)) {
+      return;
+    }
+    setFlippedCards(prev => [...prev, index]);
+  };
+
+  return (
+    <UICard>
+      <CardHeader>
+        <CardTitle>Memory Match</CardTitle>
+        <CardDescription>Find all the matching pairs!</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col items-center justify-center gap-4 p-4">
+        <div className={cn("grid gap-4", gridClass)}>
+          {items.map((item, index) => {
+            const isFlipped = flippedCards.includes(index) || matchedPairs.includes(item.type);
+            const Icon = ICONS[item.type] || BrainCircuit;
+            return (
+              <div
+                key={item.id}
+                className={cn(
+                  "aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform duration-300",
+                  isFlipped ? 'bg-primary/20 rotate-y-180' : 'bg-secondary hover:bg-secondary/80'
+                )}
+                onClick={() => handleCardClick(index)}
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                <div className={cn("transition-opacity duration-200", isFlipped ? 'opacity-100' : 'opacity-0')}>
+                  <Icon className="w-1/2 h-1/2 text-primary" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className='text-sm text-muted-foreground'>Turns: {turns}</div>
+      </CardContent>
+    </UICard>
+  );
+}

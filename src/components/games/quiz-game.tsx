@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { CheckCircle, XCircle } from 'lucide-react';
 
 export type Question = {
+  type: 'math' | 'vocabulary';
   questionText: string;
   options: (string | number)[];
   correctAnswer: string | number;
@@ -41,8 +42,9 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
 
     setIsAnswered(true);
     setSelectedAnswer(option);
-
-    if (option === currentQuestion.correctAnswer) {
+    
+    let isCorrect = option === currentQuestion.correctAnswer;
+    if (isCorrect) {
       setScore(prev => prev + 10);
     }
 
@@ -53,7 +55,8 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
         setIsAnswered(false);
         setSelectedAnswer(null);
       } else {
-        onGameComplete(score + (option === currentQuestion.correctAnswer ? 10 : 0));
+        // Pass the final score up, including the score from the last question
+        onGameComplete(score + (isCorrect ? 10 : 0));
       }
     }, 1500);
   };
@@ -66,7 +69,7 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
     <Card>
       <CardHeader>
         <div className="flex justify-between items-center mb-2">
-            <CardTitle>Math Quiz</CardTitle>
+            <CardTitle>Quiz</CardTitle>
             <div className="text-sm text-muted-foreground">
                 Question {currentQuestionIndex + 1} / {questions.length}
             </div>

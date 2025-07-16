@@ -5,14 +5,18 @@ import { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Rocket, Star, Shield, Puzzle } from 'lucide-react';
+import { Rocket, Star, Shield } from 'lucide-react';
 import { QuizGame } from '@/components/games/quiz-game';
 import type { Question } from '@/components/games/quiz-game';
+import { PuzzleGame } from '@/components/games/puzzle-game';
+import type { Puzzle } from '@/components/games/puzzle-game';
+import { MemoryGame } from '@/components/games/memory-game';
+import type { CardItem } from '@/components/games/memory-game';
 
-type GameType = 'quiz' | 'puzzle';
+type GameType = 'quiz' | 'puzzle' | 'memory';
 type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
-const gamePool: GameType[] = ['quiz', 'puzzle'];
+const gamePool: GameType[] = ['quiz', 'puzzle', 'memory'];
 
 const getDifficulty = (level: number): Difficulty => {
   if (level < 4) return 'beginner';
@@ -29,7 +33,7 @@ const getLevelBadge = (level: number) => {
     }
 }
 
-// Mock question generator
+// Mock question/content generators
 const generateQuizQuestions = (level: number): Question[] => {
     return Array.from({ length: 5 }, (_, i) => {
         const num1 = Math.floor(Math.random() * (level * 5)) + 1;
@@ -46,11 +50,33 @@ const generateQuizQuestions = (level: number): Question[] => {
         }
 
         return {
+            type: 'math',
             questionText: `What is ${num1} + ${num2}?`,
             options: Array.from(options).sort(() => Math.random() - 0.5),
             correctAnswer: correctAnswer,
         };
     });
+};
+
+const generatePuzzles = (level: number): Puzzle[] => {
+    const words = ['apple', 'banana', 'cloud', 'train', 'school', 'water', 'earth', 'friend', 'smile', 'happy'];
+    return [
+        {
+            word: words[level % words.length] || 'genius',
+            hint: `A ${ (words[level % words.length] || 'genius').length }-letter word.`,
+        }
+    ];
+};
+
+const generateMemoryItems = (level: number): CardItem[] => {
+    const icons = ['dog', 'cat', 'tree', 'sun', 'star', 'moon', 'car', 'bus', 'house', 'boat', 'fish', 'bird'];
+    const numPairs = Math.min(Math.max(level + 1, 2), 8);
+    const selectedIcons = icons.slice(0, numPairs);
+    const items = [...selectedIcons, ...selectedIcons].sort(() => Math.random() - 0.5);
+    return items.map((icon, index) => ({
+        id: `${index}`,
+        type: icon,
+    }))
 };
 
 
@@ -63,6 +89,8 @@ export default function GamifiedLearningPage() {
     const [gamesPlayed, setGamesPlayed] = useState(0);
 
     const quizQuestions = useMemo(() => generateQuizQuestions(level), [level]);
+    const puzzles = useMemo(() => generatePuzzles(level), [level]);
+    const memoryItems = useMemo(() => generateMemoryItems(level), [level]);
 
     const selectNextGame = useCallback(() => {
         let nextGame;
@@ -106,20 +134,9 @@ export default function GamifiedLearningPage() {
             case 'quiz':
                 return <QuizGame questions={quizQuestions} onGameComplete={handleGameComplete} />;
             case 'puzzle':
-                return (
-                     <Card className="text-center">
-                        <CardHeader className="items-center">
-                            <div className="p-3 border rounded-full bg-amber-100 dark:bg-amber-900/50">
-                                <Puzzle className="w-8 h-8 text-amber-500" />
-                            </div>
-                            <CardTitle>Puzzle Game - Coming Soon!</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground">This game is under construction. More activities coming soon!</p>
-                            <Button onClick={() => handleGameComplete(0)} className="mt-4">Next Game</Button>
-                        </CardContent>
-                    </Card>
-                );
+                 return <PuzzleGame puzzles={puzzles} onGameComplete={handleGameComplete} />;
+            case 'memory':
+                return <MemoryGame items={memoryItems} onGameComplete={handleGameComplete} />
             default:
                 return <p>No game selected.</p>;
         }
