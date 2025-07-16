@@ -79,7 +79,7 @@ const generateQuizQuestions = (level: number): Question[] => {
         options.add(correctAnswer);
         while(options.size < 4) {
             const randomOption = correctAnswer + (Math.floor(Math.random() * 10) - 5);
-            if (randomOption >= 0) {
+            if (randomOption >= 0 && randomOption !== correctAnswer) {
                  options.add(randomOption);
             }
         }
@@ -94,14 +94,39 @@ const generateQuizQuestions = (level: number): Question[] => {
 };
 
 const generatePuzzles = (level: number): Puzzle[] => {
-    const words = ['apple', 'banana', 'cloud', 'train', 'school', 'water', 'earth', 'friend', 'smile', 'happy'];
-    const selectedWord = words[Math.min(level - 1, words.length - 1)] || 'genius';
-    return [
-        {
-            word: selectedWord,
-            hint: `A ${selectedWord.length}-letter word.`,
-        }
+    const allWords = [
+        // Easy (3-4 letters)
+        'cat', 'dog', 'sun', 'run', 'cup', 'egg', 'pen', 'bed', 'tree', 'moon',
+        // Medium (5-6 letters)
+        'apple', 'house', 'water', 'earth', 'train', 'smile', 'happy', 'cloud', 'school', 'friend',
+        // Hard (7+ letters)
+        'banana', 'orange', 'purple', 'window', 'teacher', 'student', 'computer', 'learning', 'puzzle', 'journey'
     ];
+
+    let wordSet;
+    if (level < 3) {
+        wordSet = allWords.filter(w => w.length <= 4);
+    } else if (level < 6) {
+        wordSet = allWords.filter(w => w.length >= 5 && w.length <= 6);
+    } else {
+        wordSet = allWords.filter(w => w.length > 6);
+    }
+
+    const shuffled = wordSet.sort(() => 0.5 - Math.random());
+    const selectedWords = shuffled.slice(0, 5);
+
+    // Fallback in case a category has less than 5 words
+    while (selectedWords.length < 5) {
+        const fallbackWord = allWords[Math.floor(Math.random() * allWords.length)];
+        if (!selectedWords.includes(fallbackWord)) {
+            selectedWords.push(fallbackWord);
+        }
+    }
+    
+    return selectedWords.map(word => ({
+        word: word,
+        hint: `A ${word.length}-letter word.`,
+    }));
 };
 
 const generateMemoryItems = (level: number): CardItem[] => {
