@@ -63,6 +63,13 @@ const features = [
     icon: <ListTodo className="w-8 h-8 text-primary" />,
     cta: 'Plan Lessons',
   },
+  {
+    title: 'Learning Games',
+    description: 'Engage students with interactive quizzes, puzzles, and games.',
+    href: '/gamified-learning',
+    icon: <Puzzle className="w-8 h-8 text-primary" />,
+    cta: 'Play Games',
+  },
 ];
 
 export default function DashboardPage() {
@@ -99,20 +106,6 @@ export default function DashboardPage() {
             </CardFooter>
           </Card>
         ))}
-        <Card className="flex flex-col items-center justify-center p-6 text-center border-dashed sm:col-span-1 lg:col-span-1">
-            <CardHeader>
-                <div className="p-4 rounded-full bg-secondary">
-                    <Puzzle className="w-8 h-8 text-muted-foreground" />
-                </div>
-                <CardTitle className="font-headline">Gamified Learning</CardTitle>
-                <CardDescription>
-                    Interactive games are coming soon!
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p className="text-sm text-muted-foreground">This feature will let you generate simple games based on your content.</p>
-            </CardContent>
-        </Card>
       </div>
     </div>
   );
