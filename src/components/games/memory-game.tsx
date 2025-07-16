@@ -81,7 +81,7 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
         <CardDescription>Find all the matching pairs!</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-4 p-2 md:p-6">
-        <div className={cn("grid w-full max-w-md gap-2 sm:gap-4", gridClass)}>
+        <div className={cn("grid w-full max-w-lg gap-2 sm:gap-4", gridClass)}>
           {items.map((item, index) => {
             const isFlipped = flippedCards.includes(index) || matchedPairs.includes(item.type);
             const Icon = ICONS[item.type] || BrainCircuit;
