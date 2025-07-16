@@ -27,7 +27,7 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
   const [isAnswered, setIsAnswered] = useState(false);
 
   const currentQuestion = questions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex) / questions.length) * 100;
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
 
   useEffect(() => {
     // Reset state when questions change (e.g., new level)
@@ -70,7 +70,7 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
       <CardHeader>
         <div className="flex justify-between items-center mb-2">
             <CardTitle>Quiz</CardTitle>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm font-semibold text-muted-foreground">
                 Question {currentQuestionIndex + 1} / {questions.length}
             </div>
         </div>

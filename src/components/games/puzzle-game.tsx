@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Lightbulb, CheckCircle } from 'lucide-react';
+import { Progress } from '../ui/progress';
 
 export type Puzzle = {
   word: string;
@@ -39,6 +40,7 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
 
   const currentPuzzle = puzzles[currentPuzzleIndex];
   const scrambledWord = useMemo(() => shuffleWord(currentPuzzle.word), [currentPuzzle.word]);
+  const progress = ((currentPuzzleIndex + 1) / puzzles.length) * 100;
 
   useEffect(() => {
     setIsSolved(false);
@@ -54,7 +56,7 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
         if (nextIndex < puzzles.length) {
           setCurrentPuzzleIndex(nextIndex);
         } else {
-          onGameComplete(50); // Award 50 points for completing the puzzle
+          onGameComplete(puzzles.length * 10); // Award points for completing the puzzle
         }
       }, 1500);
     } else {
@@ -65,8 +67,13 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Word Scramble</CardTitle>
-        <CardDescription>Unscramble the letters to form a word.</CardDescription>
+        <div className="flex justify-between items-center mb-2">
+            <CardTitle>Word Scramble</CardTitle>
+            <div className="text-sm font-semibold text-muted-foreground">
+                Puzzle {currentPuzzleIndex + 1} / {puzzles.length}
+            </div>
+        </div>
+        <Progress value={progress} />
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-6 p-8">
         {isSolved ? (
@@ -100,4 +107,3 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
     </Card>
   );
 }
-
