@@ -28,9 +28,10 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
 
   const gridClass = useMemo(() => {
     const count = items.length;
-    if (count <= 4) return "grid-cols-2";
+    if (count <= 6) return "grid-cols-3";
     if (count <= 12) return "grid-cols-4";
-    return "grid-cols-4"; // Max 16 items
+    if (count <= 16) return "grid-cols-4";
+    return "grid-cols-4";
   }, [items.length]);
 
   useEffect(() => {
@@ -60,7 +61,7 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
   }, [flippedCards, items]);
 
   useEffect(() => {
-    if (matchedPairs.length === items.length / 2 && items.length > 0) {
+    if (matchedPairs.length > 0 && matchedPairs.length === items.length / 2) {
       const score = Math.max(100 - (turns * 5), 10); // Calculate score based on turns
       setTimeout(() => onGameComplete(score), 1000);
     }
@@ -79,8 +80,8 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
         <CardTitle>Memory Match</CardTitle>
         <CardDescription>Find all the matching pairs!</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center gap-4 p-4">
-        <div className={cn("grid gap-4", gridClass)}>
+      <CardContent className="flex flex-col items-center justify-center gap-4 p-2 md:p-6">
+        <div className={cn("grid w-full max-w-md gap-2 sm:gap-4", gridClass)}>
           {items.map((item, index) => {
             const isFlipped = flippedCards.includes(index) || matchedPairs.includes(item.type);
             const Icon = ICONS[item.type] || BrainCircuit;
