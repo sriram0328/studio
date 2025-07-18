@@ -65,8 +65,8 @@ const generateHyperlocalContentFlow = ai.defineFlow(
         throw new Error('Failed to generate a story. Please try again.');
     }
 
-    // 2. Generate image based on the story
-    const imageGenerationPrompt = `A cute, child-friendly, simple illustration for the following story. The style should be simple, like a coloring book or a simple cartoon. Story: ${story}`;
+    // 2. Generate image based on the original user prompt for consistency across languages.
+    const imageGenerationPrompt = `A cute, child-friendly, simple illustration for a story about: '${input.prompt}'. The style should be simple, like a coloring book or a simple cartoon.`;
 
     // Gracefully handle image generation failure with a fallback.
     try {
