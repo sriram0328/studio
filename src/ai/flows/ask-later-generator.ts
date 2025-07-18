@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent that captures student questions and generates answers later.
@@ -81,7 +82,7 @@ const generateAnswerForLaterFlow = ai.defineFlow(
     const [imageResult, audioResult] = await Promise.allSettled([
       // Image Generation
       (async () => {
-        const sketchPrompt = `A simple, blackboard-friendly, minimalist line-art sketch for children to explain: '${question}'. The style should be extremely simple, like a sketch on a whiteboard, with clean lines and no color.`;
+        const sketchPrompt = `A high-quality, realistic photo that helps explain the answer to the question: '${question}'. The style should be clear and engaging for a child.`;
         const { media } = await ai.generate({
           model: 'googleai/gemini-2.0-flash-preview-image-generation',
           prompt: sketchPrompt,

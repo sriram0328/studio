@@ -1,3 +1,4 @@
+
 // VisualAidGenerator.ts
 'use server';
 
@@ -33,7 +34,7 @@ const generateVisualAidFlow = ai.defineFlow(
     outputSchema: GenerateVisualAidOutputSchema,
   },
   async input => {
-    const sketchPrompt = `A simple, blackboard-friendly, minimalist line-art sketch for children of: '${input.prompt}'. The style should be extremely simple, like a sketch on a whiteboard, with clean lines and no color.`;
+    const sketchPrompt = `A high-quality, photorealistic image of: '${input.prompt}'. The image should be clear, well-lit, and suitable as a visual aid for children.`;
     
     const {media} = await ai.generate({
       model: 'googleai/gemini-2.0-flash-preview-image-generation',

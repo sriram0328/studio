@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Generates culturally relevant stories in the local language, with a matching illustration.
@@ -66,7 +67,7 @@ const generateHyperlocalContentFlow = ai.defineFlow(
     }
 
     // 2. Generate image based on the original user prompt for consistency across languages.
-    const imageGenerationPrompt = `A cute, child-friendly, simple illustration for a story about: '${input.prompt}'. The style should be simple, like a coloring book or a simple cartoon.`;
+    const imageGenerationPrompt = `A high-quality, realistic photograph suitable for a children's storybook, depicting: '${input.prompt}'. The image should be vibrant, clear, and engaging for kids.`;
 
     // Gracefully handle image generation failure with a fallback.
     try {
