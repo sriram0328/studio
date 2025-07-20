@@ -47,6 +47,11 @@ export default function AskLaterPage() {
   const [isListening, setIsListening] = useState(false);
   const [playingQuestionId, setPlayingQuestionId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -146,7 +151,7 @@ export default function AskLaterPage() {
                           rows={4}
                           disabled={isListening}
                         />
-                        {hasRecognitionSupport && (
+                        {isClient && hasRecognitionSupport && (
                           <Button type="button" variant="ghost" size="icon" className="absolute bottom-2 right-2" onClick={handleListenClick}>
                             {isListening ? <MicOff className="h-4 w-4 text-destructive" /> : <Mic className="h-4 w-4" />}
                           </Button>
@@ -230,5 +235,3 @@ export default function AskLaterPage() {
     </div>
   );
 }
-
-    

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -34,6 +34,11 @@ export default function VisualAidPage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -102,9 +107,8 @@ export default function VisualAidPage() {
                           placeholder="e.g., A smiling sun. Or, click the mic to speak."
                           {...field}
                           disabled={isLoading || isListening}
-                          className={hasRecognitionSupport ? "pr-10" : ""}
                         />
-                        {hasRecognitionSupport && (
+                        {isClient && hasRecognitionSupport && (
                           <Button
                             type="button"
                             variant="ghost"

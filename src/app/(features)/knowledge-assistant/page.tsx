@@ -38,6 +38,11 @@ export default function KnowledgeAssistantPage() {
   const [isListening, setIsListening] = useState(false);
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -261,7 +266,7 @@ export default function KnowledgeAssistantPage() {
                         autoComplete="off"
                         className={hasRecognitionSupport ? "pr-10" : ""}
                       />
-                      {hasRecognitionSupport && (
+                      {isClient && hasRecognitionSupport && (
                         <Button
                           type="button"
                           variant="ghost"
@@ -299,5 +304,3 @@ export default function KnowledgeAssistantPage() {
     </div>
   );
 }
-
-    

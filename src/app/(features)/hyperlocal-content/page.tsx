@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -47,6 +47,11 @@ export default function HyperlocalContentPage() {
   const [generatedContent, setGeneratedContent] = useState<GeneratedContent | null>(null);
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -117,7 +122,7 @@ export default function HyperlocalContentPage() {
                           disabled={isLoading || isListening}
                           rows={4}
                         />
-                        {hasRecognitionSupport && (
+                        {isClient && hasRecognitionSupport && (
                           <Button
                             type="button"
                             variant="ghost"

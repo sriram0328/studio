@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -35,6 +35,11 @@ export default function LessonPlannerPage() {
   const [lessonPlan, setLessonPlan] = useState<string | null>(null);
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -105,7 +110,7 @@ export default function LessonPlannerPage() {
                           {...field}
                           disabled={isLoading || isListening}
                         />
-                        {hasRecognitionSupport && (
+                        {isClient && hasRecognitionSupport && (
                           <Button
                             type="button"
                             variant="ghost"
