@@ -108,7 +108,7 @@ export default function DashboardPage() {
             </CardFooter>
           </Card>
         ))}
-         <Card className="flex flex-col transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg sm:col-span-2 lg:col-span-1">
+         <Card className="flex flex-col transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg bg-secondary/50">
             <CardHeader className="flex flex-row items-start gap-4">
                 <Hourglass className="w-8 h-8 text-muted-foreground" />
                 <div className="grid gap-1">
@@ -116,6 +116,11 @@ export default function DashboardPage() {
                     <CardDescription>We're always working on new tools to empower teachers. Stay tuned for exciting updates!</CardDescription>
                 </div>
             </CardHeader>
+             <CardFooter className="flex items-end justify-end flex-grow mt-auto">
+              <Button variant="ghost" disabled>
+                  Stay Tuned
+              </Button>
+            </CardFooter>
           </Card>
       </div>
     </div>
