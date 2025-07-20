@@ -25,20 +25,22 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
   const [score, setScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
+  const [isComplete, setIsComplete] = useState(false);
 
   const currentQuestion = questions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
 
   useEffect(() => {
-    // Reset state when questions change (e.g., new level)
+    // Reset state when questions change (e.g., new level or replay)
     setCurrentQuestionIndex(0);
     setScore(0);
     setSelectedAnswer(null);
     setIsAnswered(false);
+    setIsComplete(false);
   }, [questions]);
 
   const handleAnswerClick = (option: string | number) => {
-    if (isAnswered) return;
+    if (isAnswered || isComplete) return;
 
     setIsAnswered(true);
     setSelectedAnswer(option);
@@ -55,6 +57,7 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
         setIsAnswered(false);
         setSelectedAnswer(null);
       } else {
+        setIsComplete(true);
         // Pass the final score up, including the score from the last question
         onGameComplete(score + (isCorrect ? 10 : 0));
       }
@@ -88,7 +91,7 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
               <Button
                 key={index}
                 onClick={() => handleAnswerClick(option)}
-                disabled={isAnswered}
+                disabled={isAnswered || isComplete}
                 className={cn(
                   "h-20 text-2xl font-bold",
                   isAnswered && isCorrect && "bg-green-500 hover:bg-green-500 text-white",

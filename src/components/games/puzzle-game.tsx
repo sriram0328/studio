@@ -36,6 +36,7 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
   const [currentPuzzleIndex, setCurrentPuzzleIndex] = useState(0);
   const [guess, setGuess] = useState('');
   const [isSolved, setIsSolved] = useState(false);
+  const [isComplete, setIsComplete] = useState(false);
   const { toast } = useToast();
 
   const currentPuzzle = puzzles[currentPuzzleIndex];
@@ -48,6 +49,8 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
   }, [currentPuzzle]);
 
   const handleSubmit = () => {
+    if (isComplete) return;
+
     if (guess.toLowerCase() === currentPuzzle.word.toLowerCase()) {
       setIsSolved(true);
       toast({ title: 'Correct!', description: 'Great job!', duration: 2000 });
@@ -56,6 +59,7 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
         if (nextIndex < puzzles.length) {
           setCurrentPuzzleIndex(nextIndex);
         } else {
+          setIsComplete(true);
           onGameComplete(puzzles.length * 10); // Award points for completing the puzzle
         }
       }, 1500);
@@ -76,7 +80,7 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
         <Progress value={progress} />
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-6 p-8">
-        {isSolved ? (
+        {isSolved && !isComplete ? (
             <div className='flex flex-col items-center gap-4 text-green-500'>
                 <CheckCircle className='w-16 h-16' />
                 <p className="text-2xl font-bold">Solved!</p>
@@ -96,10 +100,10 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
                         placeholder="Your guess..."
                         value={guess}
                         onChange={(e) => setGuess(e.target.value)}
-                        disabled={isSolved}
+                        disabled={isSolved || isComplete}
                         onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
                     />
-                    <Button onClick={handleSubmit} disabled={isSolved || !guess}>Submit</Button>
+                    <Button onClick={handleSubmit} disabled={isSolved || isComplete || !guess}>Submit</Button>
                 </div>
             </>
         )}

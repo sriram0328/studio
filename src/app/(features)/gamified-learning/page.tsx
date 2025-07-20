@@ -3,9 +3,9 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BrainCircuit, Calculator, Puzzle as PuzzleIcon, Rocket, Shield, Star } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, Calculator, Puzzle as PuzzleIcon, Rocket, Shield, Star, RefreshCw, Award } from 'lucide-react';
 import { QuizGame } from '@/components/games/quiz-game';
 import type { Question } from '@/components/games/quiz-game';
 import { PuzzleGame } from '@/components/games/puzzle-game';
@@ -150,30 +150,38 @@ export default function GamifiedLearningPage() {
     const [activeGame, setActiveGame] = useState<GameType | null>(null);
     const [level, setLevel] = useState(1);
     const [score, setScore] = useState(0);
+    const [gameKey, setGameKey] = useState(Date.now());
+    const [isGameCompleted, setIsGameCompleted] = useState(false);
+    const [lastGameScore, setLastGameScore] = useState(0);
 
-    const quizQuestions = useMemo(() => generateQuizQuestions(level), [level]);
-    const puzzles = useMemo(() => generatePuzzles(level), [level]);
-    const memoryItems = useMemo(() => generateMemoryItems(level), [level]);
+    const quizQuestions = useMemo(() => generateQuizQuestions(level), [level, gameKey]);
+    const puzzles = useMemo(() => generatePuzzles(level), [level, gameKey]);
+    const memoryItems = useMemo(() => generateMemoryItems(level), [level, gameKey]);
 
     const handleGameComplete = useCallback((gameScore: number) => {
         const newTotalScore = score + gameScore;
         setScore(newTotalScore);
+        setLastGameScore(gameScore);
+        setIsGameCompleted(true);
         
-        // Level up if score threshold is met
         if (newTotalScore > (level * 50)) {
             setLevel(prev => prev + 1);
         }
-        
-        // Return to menu after a delay
-        setTimeout(() => {
-            setActiveGame(null);
-        }, 2000);
     }, [score, level]);
 
     const handleSelectGame = (gameType: GameType) => {
         setLevel(1);
         setScore(0);
+        setLastGameScore(0);
+        setGameKey(Date.now());
+        setIsGameCompleted(false);
         setActiveGame(gameType);
+    };
+
+    const handlePlayAgain = () => {
+        setGameKey(Date.now());
+        setIsGameCompleted(false);
+        setLastGameScore(0);
     };
     
     const handleEndSession = () => {
@@ -183,15 +191,38 @@ export default function GamifiedLearningPage() {
     const renderGame = () => {
         switch (activeGame) {
             case 'quiz':
-                return <QuizGame questions={quizQuestions} onGameComplete={handleGameComplete} />;
+                return <QuizGame key={gameKey} questions={quizQuestions} onGameComplete={handleGameComplete} />;
             case 'puzzle':
-                 return <PuzzleGame puzzles={puzzles} onGameComplete={handleGameComplete} />;
+                 return <PuzzleGame key={gameKey} puzzles={puzzles} onGameComplete={handleGameComplete} />;
             case 'memory':
-                return <MemoryGame items={memoryItems} onGameComplete={handleGameComplete} />
+                return <MemoryGame key={gameKey} items={memoryItems} onGameComplete={handleGameComplete} />
             default:
                 return null;
         }
     };
+
+    const renderGameCompleteCard = () => (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Award className="w-8 h-8 text-yellow-500" />
+                    <span>Level Complete!</span>
+                </CardTitle>
+                <CardDescription>Great job! Here are your results.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p className="text-xl">You earned <span className="font-bold text-primary">{lastGameScore}</span> points.</p>
+            </CardContent>
+            <CardFooter className="flex justify-end gap-2">
+                <Button variant="outline" onClick={handleEndSession}>
+                    <ArrowLeft className="mr-2 h-4 w-4"/> Back to Games
+                </Button>
+                <Button onClick={handlePlayAgain}>
+                    <RefreshCw className="mr-2 h-4 w-4"/> Play Again
+                </Button>
+            </CardFooter>
+        </Card>
+    );
 
     if (activeGame) {
         return (
@@ -213,7 +244,7 @@ export default function GamifiedLearningPage() {
                                     </div>
                                 </div>
                             </div>
-                            <Button variant="outline" onClick={handleEndSession}>
+                            <Button variant="outline" onClick={handleEndSession} disabled={isGameCompleted}>
                                 <ArrowLeft className="mr-2 h-4 w-4"/> Back to Games
                             </Button>
                         </div>
@@ -221,7 +252,7 @@ export default function GamifiedLearningPage() {
                 </Card>
     
                 <div className="w-full">
-                    {renderGame()}
+                    {isGameCompleted ? renderGameCompleteCard() : renderGame()}
                 </div>
             </div>
         );

@@ -25,6 +25,7 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
   const [flippedCards, setFlippedCards] = useState<number[]>([]);
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
   const [turns, setTurns] = useState(0);
+  const [isComplete, setIsComplete] = useState(false);
 
   const gridClass = useMemo(() => {
     const count = items.length;
@@ -39,9 +40,12 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
     setFlippedCards([]);
     setMatchedPairs([]);
     setTurns(0);
+    setIsComplete(false);
   }, [items]);
 
   useEffect(() => {
+    if (isComplete) return;
+
     if (flippedCards.length === 2) {
       setTurns(prev => prev + 1);
       const [firstIndex, secondIndex] = flippedCards;
@@ -58,17 +62,20 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
 
       return () => clearTimeout(timeoutId);
     }
-  }, [flippedCards, items]);
+  }, [flippedCards, items, isComplete]);
 
   useEffect(() => {
+    if (isComplete) return;
+
     if (matchedPairs.length > 0 && matchedPairs.length === items.length / 2) {
+      setIsComplete(true);
       const score = Math.max(100 - (turns * 5), 10); // Calculate score based on turns
-      setTimeout(() => onGameComplete(score), 1000);
+      onGameComplete(score);
     }
-  }, [matchedPairs, items, turns, onGameComplete]);
+  }, [matchedPairs, items, turns, onGameComplete, isComplete]);
 
   const handleCardClick = (index: number) => {
-    if (flippedCards.length >= 2 || flippedCards.includes(index) || matchedPairs.includes(items[index].type)) {
+    if (isComplete || flippedCards.length >= 2 || flippedCards.includes(index) || matchedPairs.includes(items[index].type)) {
       return;
     }
     setFlippedCards(prev => [...prev, index]);
@@ -90,7 +97,8 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
                 key={item.id}
                 className={cn(
                   "aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-transform duration-300",
-                  isFlipped ? 'bg-primary/20 rotate-y-180' : 'bg-secondary hover:bg-secondary/80'
+                  isFlipped ? 'bg-primary/20 rotate-y-180' : 'bg-secondary hover:bg-secondary/80',
+                  isComplete ? 'cursor-default' : ''
                 )}
                 onClick={() => handleCardClick(index)}
                 style={{ transformStyle: 'preserve-3d' }}
