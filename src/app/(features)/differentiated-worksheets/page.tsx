@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { generateDifferentiatedWorksheets } from "@/ai/flows/differentiated-worksheet-generator";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Download, Printer } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -47,6 +49,50 @@ export default function DifferentiatedWorksheetsPage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });
+
+  const handlePrint = (content: string, title: string) => {
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>${title}</title>
+            <style>
+              body { font-family: sans-serif; }
+              h1, h2, h3 { color: #333; }
+              ul, ol { padding-left: 20px; }
+              li { margin-bottom: 8px; }
+              strong { font-weight: bold; }
+            </style>
+          </head>
+          <body>
+            <h1>${title}</h1>
+            <div>${content.replace(/\n/g, '<br>')}</div>
+            <script>
+              window.onload = function() {
+                window.print();
+                window.close();
+              }
+            </script>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }
+  };
+
+  const handleDownload = (content: string, filename: string) => {
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
 
   const handleFormSubmit = (data: FormValues) => {
     setIsLoading(true);
@@ -149,20 +195,38 @@ export default function DifferentiatedWorksheetsPage() {
             <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
               <AccordionItem value="item-1">
                 <AccordionTrigger>Easy</AccordionTrigger>
-                <AccordionContent className="whitespace-pre-wrap text-sm">
-                  {worksheet.easyWorksheet}
+                <AccordionContent>
+                  <div className="flex justify-end gap-2 mb-4">
+                      <Button variant="outline" size="sm" onClick={() => handlePrint(worksheet.easyWorksheet, "Easy Worksheet")}><Printer className="mr-2 h-4 w-4" /> Print</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.easyWorksheet, "easy-worksheet.txt")}><Download className="mr-2 h-4 w-4" /> Download</Button>
+                  </div>
+                  <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{worksheet.easyWorksheet}</ReactMarkdown>
+                  </div>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="item-2">
                 <AccordionTrigger>Intermediate</AccordionTrigger>
-                <AccordionContent className="whitespace-pre-wrap text-sm">
-                  {worksheet.intermediateWorksheet}
+                <AccordionContent>
+                  <div className="flex justify-end gap-2 mb-4">
+                      <Button variant="outline" size="sm" onClick={() => handlePrint(worksheet.intermediateWorksheet, "Intermediate Worksheet")}><Printer className="mr-2 h-4 w-4" /> Print</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.intermediateWorksheet, "intermediate-worksheet.txt")}><Download className="mr-2 h-4 w-4" /> Download</Button>
+                  </div>
+                  <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{worksheet.intermediateWorksheet}</ReactMarkdown>
+                  </div>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="item-3">
                 <AccordionTrigger>Advanced</AccordionTrigger>
-                <AccordionContent className="whitespace-pre-wrap text-sm">
-                  {worksheet.advancedWorksheet}
+                <AccordionContent>
+                  <div className="flex justify-end gap-2 mb-4">
+                      <Button variant="outline" size="sm" onClick={() => handlePrint(worksheet.advancedWorksheet, "Advanced Worksheet")}><Printer className="mr-2 h-4 w-4" /> Print</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.advancedWorksheet, "advanced-worksheet.txt")}><Download className="mr-2 h-4 w-4" /> Download</Button>
+                  </div>
+                  <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{worksheet.advancedWorksheet}</ReactMarkdown>
+                  </div>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
