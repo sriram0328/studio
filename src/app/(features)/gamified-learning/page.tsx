@@ -5,7 +5,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BrainCircuit, Calculator, Puzzle as PuzzleIcon, Rocket, Shield, Star, RefreshCw, Award } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, Calculator, Puzzle as PuzzleIcon, Rocket, Shield, Star, RefreshCw, Award, ArrowRight } from 'lucide-react';
 import { QuizGame } from '@/components/games/quiz-game';
 import type { Question } from '@/components/games/quiz-game';
 import { PuzzleGame } from '@/components/games/puzzle-game';
@@ -163,11 +163,7 @@ export default function GamifiedLearningPage() {
         setScore(newTotalScore);
         setLastGameScore(gameScore);
         setIsGameCompleted(true);
-        
-        if (newTotalScore > (level * 50)) {
-            setLevel(prev => prev + 1);
-        }
-    }, [score, level]);
+    }, [score]);
 
     const handleSelectGame = (gameType: GameType) => {
         setLevel(1);
@@ -182,6 +178,11 @@ export default function GamifiedLearningPage() {
         setGameKey(Date.now());
         setIsGameCompleted(false);
         setLastGameScore(0);
+    };
+
+    const handleNextLevel = () => {
+        setLevel(prev => prev + 1);
+        handlePlayAgain();
     };
     
     const handleEndSession = () => {
@@ -212,13 +213,17 @@ export default function GamifiedLearningPage() {
             </CardHeader>
             <CardContent>
                 <p className="text-xl">You earned <span className="font-bold text-primary">{lastGameScore}</span> points.</p>
+                <p className="text-base mt-2">Your total score is <span className="font-bold">{score}</span>.</p>
             </CardContent>
             <CardFooter className="flex justify-end gap-2">
                 <Button variant="outline" onClick={handleEndSession}>
                     <ArrowLeft className="mr-2 h-4 w-4"/> Back to Games
                 </Button>
-                <Button onClick={handlePlayAgain}>
+                <Button variant="secondary" onClick={handlePlayAgain}>
                     <RefreshCw className="mr-2 h-4 w-4"/> Play Again
+                </Button>
+                <Button onClick={handleNextLevel}>
+                    Next Level <ArrowRight className="ml-2 h-4 w-4"/>
                 </Button>
             </CardFooter>
         </Card>
