@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   ListTodo,
   MessageSquarePlus,
   Puzzle,
+  Hourglass,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -106,6 +108,15 @@ export default function DashboardPage() {
             </CardFooter>
           </Card>
         ))}
+         <Card className="flex flex-col transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg sm:col-span-2 lg:col-span-1">
+            <CardHeader className="flex flex-row items-start gap-4">
+                <Hourglass className="w-8 h-8 text-muted-foreground" />
+                <div className="grid gap-1">
+                    <CardTitle className="font-headline text-muted-foreground">More Features Coming Soon</CardTitle>
+                    <CardDescription>We're always working on new tools to empower teachers. Stay tuned for exciting updates!</CardDescription>
+                </div>
+            </CardHeader>
+          </Card>
       </div>
     </div>
   );
