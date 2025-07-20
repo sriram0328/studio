@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Generates lesson plans from a weekly syllabus.
@@ -37,8 +38,23 @@ const generateLessonPlanFlow = ai.defineFlow(
     inputSchema: GenerateLessonPlanInputSchema,
     outputSchema: z.string(),
   },
-  async input => {
-    const response = await lessonPlanPrompt(input);
-    return response.text;
+  async (input) => {
+    try {
+      const response = await lessonPlanPrompt(input);
+      return response.text;
+    } catch (error) {
+      console.error('Lesson plan generation failed:', error);
+      if (
+        error instanceof Error &&
+        (error.message.includes('503') || error.message.includes('overloaded'))
+      ) {
+        throw new Error(
+          'The AI model is currently busy. Please try again in a moment.'
+        );
+      }
+      throw new Error(
+        'An unexpected error occurred while generating the lesson plan. Please try again.'
+      );
+    }
   }
 );

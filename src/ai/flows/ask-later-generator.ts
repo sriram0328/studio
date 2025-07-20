@@ -61,21 +61,29 @@ const generateAnswerForLaterFlow = ai.defineFlow(
     outputSchema: GenerateAnswerForLaterOutputSchema,
   },
   async ({ question, language }) => {
-
-    // 1. Generate the text answer
-    const answerPrompt = ai.definePrompt({
-        name: 'askLaterAnswerPrompt',
-        input: { schema: z.object({ question: z.string(), language: z.string() }) },
-        output: { schema: z.object({ answer: z.string() }) },
-        prompt: `You are Sriha, a friendly AI co-teacher. Answer the student's question in a simple, age-appropriate way with an analogy.
-        Language: {{{language}}}
-        Question: {{{question}}}
-        Answer:`
-    });
-    const { output: answerOutput } = await answerPrompt({ question, language: language! });
-    const answer = answerOutput?.answer;
-    if (!answer) {
-      throw new Error('Failed to generate a text answer.');
+    let answer: string;
+    try {
+      // 1. Generate the text answer
+      const answerPrompt = ai.definePrompt({
+          name: 'askLaterAnswerPrompt',
+          input: { schema: z.object({ question: z.string(), language: z.string() }) },
+          output: { schema: z.object({ answer: z.string() }) },
+          prompt: `You are Sriha, a friendly AI co-teacher. Answer the student's question in a simple, age-appropriate way with an analogy.
+          Language: {{{language}}}
+          Question: {{{question}}}
+          Answer:`
+      });
+      const { output: answerOutput } = await answerPrompt({ question, language: language! });
+      answer = answerOutput?.answer ?? '';
+      if (!answer) {
+        throw new Error('Failed to generate a text answer.');
+      }
+    } catch (error) {
+      console.error('Ask Later text generation failed:', error);
+      if (error instanceof Error && (error.message.includes('503') || error.message.includes('overloaded'))) {
+        throw new Error("The AI text model is currently busy. Please try again in a moment.");
+      }
+      throw new Error("Failed to generate an answer for the question.");
     }
 
     // 2. Generate audio and image in parallel

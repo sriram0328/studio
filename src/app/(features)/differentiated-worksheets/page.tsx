@@ -124,12 +124,12 @@ export default function DifferentiatedWorksheetsPage() {
         };
 
         setWorksheet(cleanedWorksheets);
-      } catch (error) {
+      } catch (error: any) {
         console.error(error);
         toast({
           variant: "destructive",
-          title: "Error",
-          description: "Failed to generate worksheets. Please try again.",
+          title: "Error Generating Worksheets",
+          description: error.message || "An unexpected error occurred. Please try again.",
         });
       } finally {
         setIsLoading(false);

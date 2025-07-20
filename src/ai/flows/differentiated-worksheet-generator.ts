@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI agent that generates differentiated worksheets from a textbook page image.
@@ -67,8 +68,28 @@ const differentiatedWorksheetGeneratorFlow = ai.defineFlow(
     inputSchema: GenerateDifferentiatedWorksheetsInputSchema,
     outputSchema: GenerateDifferentiatedWorksheetsOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    try {
+      const { output } = await prompt(input);
+      if (!output) {
+        throw new Error('The model failed to generate a response.');
+      }
+      return output;
+    } catch (error) {
+      console.error('Worksheet generation flow failed:', error);
+      // Check for specific overload-related error messages
+      if (
+        error instanceof Error &&
+        (error.message.includes('503') || error.message.includes('overloaded'))
+      ) {
+        throw new Error(
+          'The AI model is currently busy. Please try again in a moment.'
+        );
+      }
+      // Provide a generic but informative error for other cases
+      throw new Error(
+        'An unexpected error occurred while generating worksheets. Please try again.'
+      );
+    }
   }
 );
