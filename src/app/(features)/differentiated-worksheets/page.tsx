@@ -41,6 +41,14 @@ type WorksheetOutput = {
   advancedWorksheet: string;
 };
 
+// Helper function to clean up the worksheet formatting
+const cleanupWorksheet = (text: string) => {
+  // This regex finds a number followed by a period, optional whitespace, a newline,
+  // and then captures the question text. It replaces the newline with a space.
+  // It handles multiple newlines and spaces gracefully.
+  return text.replace(/(\d+\.)\s*\n+/g, '$1 ');
+};
+
 export default function DifferentiatedWorksheetsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [worksheet, setWorksheet] = useState<WorksheetOutput | null>(null);
@@ -82,7 +90,7 @@ export default function DifferentiatedWorksheetsPage() {
   };
 
   const handleDownload = (content: string, filename: string) => {
-    const blob = new Blob([content], { type: 'text/plain' });
+    const blob = new Blob([content], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -98,41 +106,47 @@ export default function DifferentiatedWorksheetsPage() {
     setIsLoading(true);
     setWorksheet(null);
 
-    setTimeout(() => {
-      const file = data.image[0];
-      const reader = new FileReader();
-    
-      reader.onload = async () => {
-        try {
-          const dataUri = reader.result as string;
-          const result = await generateDifferentiatedWorksheets({
-            textbookPagePhotoDataUri: dataUri,
-          });
-          setWorksheet(result);
-        } catch (error) {
-          console.error(error);
-          toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Failed to generate worksheets. Please try again.",
-          });
-        } finally {
-          setIsLoading(false);
-        }
-      };
+    const file = data.image[0];
+    const reader = new FileReader();
+  
+    reader.onload = async () => {
+      try {
+        const dataUri = reader.result as string;
+        const result = await generateDifferentiatedWorksheets({
+          textbookPagePhotoDataUri: dataUri,
+        });
+        
+        // Clean up the output before setting the state
+        const cleanedWorksheets = {
+          easyWorksheet: cleanupWorksheet(result.easyWorksheet),
+          intermediateWorksheet: cleanupWorksheet(result.intermediateWorksheet),
+          advancedWorksheet: cleanupWorksheet(result.advancedWorksheet),
+        };
 
-      reader.onerror = (error) => {
-        console.error("Error reading file:", error);
+        setWorksheet(cleanedWorksheets);
+      } catch (error) {
+        console.error(error);
         toast({
           variant: "destructive",
           title: "Error",
-          description: "Failed to read the image file.",
+          description: "Failed to generate worksheets. Please try again.",
         });
+      } finally {
         setIsLoading(false);
-      };
+      }
+    };
 
-      reader.readAsDataURL(file);
-    }, 0);
+    reader.onerror = (error) => {
+      console.error("Error reading file:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to read the image file.",
+      });
+      setIsLoading(false);
+    };
+
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -198,7 +212,7 @@ export default function DifferentiatedWorksheetsPage() {
                 <AccordionContent>
                   <div className="flex justify-end gap-2 mb-4">
                       <Button variant="outline" size="sm" onClick={() => handlePrint(worksheet.easyWorksheet, "Easy Worksheet")}><Printer className="mr-2 h-4 w-4" /> Print</Button>
-                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.easyWorksheet, "easy-worksheet.txt")}><Download className="mr-2 h-4 w-4" /> Download</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.easyWorksheet, "easy-worksheet.md")}><Download className="mr-2 h-4 w-4" /> Download</Button>
                   </div>
                   <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{worksheet.easyWorksheet}</ReactMarkdown>
@@ -210,7 +224,7 @@ export default function DifferentiatedWorksheetsPage() {
                 <AccordionContent>
                   <div className="flex justify-end gap-2 mb-4">
                       <Button variant="outline" size="sm" onClick={() => handlePrint(worksheet.intermediateWorksheet, "Intermediate Worksheet")}><Printer className="mr-2 h-4 w-4" /> Print</Button>
-                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.intermediateWorksheet, "intermediate-worksheet.txt")}><Download className="mr-2 h-4 w-4" /> Download</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.intermediateWorksheet, "intermediate-worksheet.md")}><Download className="mr-2 h-4 w-4" /> Download</Button>
                   </div>
                   <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{worksheet.intermediateWorksheet}</ReactMarkdown>
@@ -222,7 +236,7 @@ export default function DifferentiatedWorksheetsPage() {
                 <AccordionContent>
                   <div className="flex justify-end gap-2 mb-4">
                       <Button variant="outline" size="sm" onClick={() => handlePrint(worksheet.advancedWorksheet, "Advanced Worksheet")}><Printer className="mr-2 h-4 w-4" /> Print</Button>
-                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.advancedWorksheet, "advanced-worksheet.txt")}><Download className="mr-2 h-4 w-4" /> Download</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDownload(worksheet.advancedWorksheet, "advanced-worksheet.md")}><Download className="mr-2 h-4 w-4" /> Download</Button>
                   </div>
                   <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{worksheet.advancedWorksheet}</ReactMarkdown>
