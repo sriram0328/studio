@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Download, Mic, MicOff } from "lucide-react";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
 import { GeneratingLoader } from "@/components/ui/generating-loader";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const formSchema = z.object({
   prompt: z.string().min(5, "Prompt must be at least 5 characters long."),
@@ -95,47 +96,54 @@ export default function VisualAidPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <FormField
-                control={form.control}
-                name="prompt"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Sketch Prompt</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          placeholder="e.g., A smiling sun. Or, click the mic to speak."
-                          {...field}
-                          disabled={isLoading || isListening}
-                        />
-                        {isClient && hasRecognitionSupport && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
-                            onClick={handleListenClick}
-                            disabled={isLoading}
-                          >
-                            {isListening ? (
-                              <MicOff className="h-4 w-4 text-destructive" />
-                            ) : (
-                              <Mic className="h-4 w-4" />
-                            )}
-                            <span className="sr-only">
-                              {isListening ? "Stop listening" : "Start listening"}
-                            </span>
-                          </Button>
-                        )}
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {isClient ? (
+                <FormField
+                  control={form.control}
+                  name="prompt"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sketch Prompt</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input
+                            placeholder="e.g., A smiling sun. Or, click the mic to speak."
+                            {...field}
+                            disabled={isLoading || isListening}
+                          />
+                          {hasRecognitionSupport && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                              onClick={handleListenClick}
+                              disabled={isLoading}
+                            >
+                              {isListening ? (
+                                <MicOff className="h-4 w-4 text-destructive" />
+                              ) : (
+                                <Mic className="h-4 w-4" />
+                              )}
+                              <span className="sr-only">
+                                {isListening ? "Stop listening" : "Start listening"}
+                              </span>
+                            </Button>
+                          )}
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-1/4" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              )}
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isLoading || isListening}>
+              <Button type="submit" disabled={isLoading || isListening || !isClient}>
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
