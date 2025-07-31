@@ -1,15 +1,31 @@
 
 'use server';
 /**
- * @fileOverview Generates role-play scripts for educational purposes.
+ * @fileOverview Generates role-play scripts for educational purposes, with multi-speaker audio.
  *
- * - generateRolePlayScript - A function that generates a script.
+ * - generateRolePlayScript - A function that generates a script and its audio.
  * - GenerateRolePlayScriptInput - The input type for the function.
  * - GenerateRolePlayScriptOutput - The return type for the function.
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
+import wav from 'wav';
+import { parse } from 'node-html-parser';
+
+// Helper to convert PCM to WAV
+async function toWav(pcmData: Buffer): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const writer = new wav.Writer({ channels: 1, sampleRate: 24000, bitDepth: 16 });
+        const bufs: Buffer[] = [];
+        writer.on('error', reject);
+        writer.on('data', (d) => bufs.push(d));
+        writer.on('end', () => resolve(Buffer.concat(bufs).toString('base64')));
+        writer.write(pcmData);
+        writer.end();
+    });
+}
 
 const GenerateRolePlayScriptInputSchema = z.object({
   topic: z.string().describe('The main topic or learning objective of the role-play.'),
@@ -19,7 +35,11 @@ const GenerateRolePlayScriptInputSchema = z.object({
 });
 export type GenerateRolePlayScriptInput = z.infer<typeof GenerateRolePlayScriptInputSchema>;
 
-export type GenerateRolePlayScriptOutput = string;
+const GenerateRolePlayScriptOutputSchema = z.object({
+    script: z.string().describe("The generated role-play script in Markdown format."),
+    audioDataUri: z.string().optional().describe("A data URI of the generated multi-speaker audio."),
+});
+export type GenerateRolePlayScriptOutput = z.infer<typeof GenerateRolePlayScriptOutputSchema>;
 
 export async function generateRolePlayScript(
   input: GenerateRolePlayScriptInput
@@ -52,6 +72,9 @@ If a context is not provided, create an appropriate context for the topic and ch
 {{/unless}}
 
 The script should have clear dialogue for each character and simple stage directions. Format the output in Markdown.
+The format must be:
+**Character Name:** Dialogue here.
+(Stage direction in parentheses)
 `,
 });
 
@@ -59,25 +82,65 @@ const generateRolePlayScriptFlow = ai.defineFlow(
   {
     name: 'generateRolePlayScriptFlow',
     inputSchema: GenerateRolePlayScriptInputSchema,
-    outputSchema: z.string(),
+    outputSchema: GenerateRolePlayScriptOutputSchema,
   },
   async (input) => {
+    let scriptText: string;
+    // 1. Generate the script text
     try {
       const response = await scriptPrompt(input);
-      return response.text;
+      scriptText = response.text;
     } catch (error) {
       console.error('Role-play script generation failed:', error);
-      if (
-        error instanceof Error &&
-        (error.message.includes('503') || error.message.includes('overloaded'))
-      ) {
-        throw new Error(
-          'The AI model is currently busy. Please try again in a moment.'
-        );
+      if (error instanceof Error && (error.message.includes('503') || error.message.includes('overloaded'))) {
+        throw new Error('The AI model is currently busy. Please try again in a moment.');
       }
-      throw new Error(
-        'An unexpected error occurred while generating the script. Please try again.'
-      );
+      throw new Error('An unexpected error occurred while generating the script. Please try again.');
+    }
+
+    // 2. Process script for TTS and generate audio
+    try {
+      const root = parse(scriptText);
+      const characterDialogues = root.querySelectorAll('strong');
+      const characters = [...new Set(characterDialogues.map(c => c.text.replace(':', '').trim()))];
+      
+      if (characters.length === 0 || characters.length > 5) {
+        return { script: scriptText };
+      }
+      
+      const ttsPrompt = scriptText.replace(/(\r\n|\n|\r)/gm, "\n").replace(/\*\*(.*?)\*\*/g, '$1');
+
+      const prebuiltVoices = ['Algenib', 'Achernar', 'Enif', 'Fomalhaut', 'Hamal'];
+      const speakerVoiceConfigs = characters.map((char, index) => ({
+        speaker: char,
+        voiceConfig: { prebuiltVoiceConfig: { voiceName: prebuiltVoices[index % prebuiltVoices.length] } },
+      }));
+
+      const { media } = await ai.generate({
+        model: googleAI.model('gemini-2.5-flash-preview-tts'),
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { multiSpeakerVoiceConfig: { speakerVoiceConfigs } },
+        },
+        prompt: ttsPrompt,
+      });
+
+      if (!media?.url) {
+        return { script: scriptText };
+      }
+
+      const audioBuffer = Buffer.from(media.url.substring(media.url.indexOf(',') + 1), 'base64');
+      const wavBase64 = await toWav(audioBuffer);
+
+      return {
+        script: scriptText,
+        audioDataUri: 'data:audio/wav;base64,' + wavBase64,
+      };
+
+    } catch (error) {
+        console.error("Multi-speaker audio generation failed:", error);
+        // Fail gracefully, return the script without audio
+        return { script: scriptText };
     }
   }
 );

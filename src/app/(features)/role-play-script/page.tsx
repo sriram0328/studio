@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Play, Pause } from "lucide-react";
 import { GeneratingLoader } from "@/components/ui/generating-loader";
 
 const formSchema = z.object({
@@ -40,10 +40,17 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+type GeneratedOutput = {
+    script: string;
+    audioDataUri?: string;
+}
+
 export default function RolePlayScriptPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [generatedScript, setGeneratedScript] = useState<string | null>(null);
+  const [generatedOutput, setGeneratedOutput] = useState<GeneratedOutput | null>(null);
   const { toast } = useToast();
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -53,14 +60,44 @@ export default function RolePlayScriptPage() {
       setting: "",
     },
   });
+  
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const handleEnded = () => setIsPlaying(false);
+    audio.addEventListener('ended', handleEnded);
+    return () => audio.removeEventListener('ended', handleEnded);
+  }, []);
+  
+  const handlePlayPause = () => {
+      if (!audioRef.current || !generatedOutput?.audioDataUri) return;
+      if (isPlaying) {
+          audioRef.current.pause();
+          setIsPlaying(false);
+      } else {
+          audioRef.current.src = generatedOutput.audioDataUri;
+          audioRef.current.play().catch(e => console.error("Audio playback failed.", e));
+          setIsPlaying(true);
+      }
+  }
 
   const onSubmit = (data: FormValues) => {
     setIsLoading(true);
-    setGeneratedScript(null);
+    setGeneratedOutput(null);
+    if (audioRef.current) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+    }
     setTimeout(async () => {
       try {
         const result = await generateRolePlayScript(data);
-        setGeneratedScript(result);
+        setGeneratedOutput(result);
+        if (!result.audioDataUri) {
+            toast({
+                title: "Audio Not Available",
+                description: "The script was generated, but audio playback is not available for it.",
+            });
+        }
       } catch (error: any) {
         console.error(error);
         toast({
@@ -76,6 +113,7 @@ export default function RolePlayScriptPage() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <audio ref={audioRef} className="hidden" />
       <Card>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -181,17 +219,27 @@ export default function RolePlayScriptPage() {
 
       <Card className="min-h-[400px]">
         <CardHeader>
-          <CardTitle className="font-headline">Generated Script</CardTitle>
-          <CardDescription>Your role-play script will appear here.</CardDescription>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle className="font-headline">Generated Script</CardTitle>
+              <CardDescription>Your role-play script will appear here.</CardDescription>
+            </div>
+            {generatedOutput?.audioDataUri && (
+                <Button variant="outline" onClick={handlePlayPause}>
+                    {isPlaying ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
+                    {isPlaying ? "Pause" : "Play Script"}
+                </Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading && <GeneratingLoader>Writing your script...</GeneratingLoader>}
-          {generatedScript && (
+          {generatedOutput && (
             <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg max-h-[60vh] overflow-y-auto">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{generatedScript}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{generatedOutput.script}</ReactMarkdown>
             </div>
           )}
-          {!isLoading && !generatedScript && (
+          {!isLoading && !generatedOutput && (
             <div className="flex items-center justify-center h-48 text-center text-muted-foreground">
               <p>Waiting for script details...</p>
             </div>
