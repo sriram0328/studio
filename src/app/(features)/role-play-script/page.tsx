@@ -51,6 +51,11 @@ export default function RolePlayScriptPage() {
   const { toast } = useToast();
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -124,85 +129,108 @@ export default function RolePlayScriptPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <FormField
-                control={form.control}
-                name="topic"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Topic / Learning Objective</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., How to politely ask for directions."
-                        {...field}
-                        disabled={isLoading}
-                        rows={2}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="characters"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Characters (Optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., Tourist, Police Officer"
-                        {...field}
-                        disabled={isLoading}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="setting"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Context (Optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., On a busy street corner in a new city."
-                        {...field}
-                        disabled={isLoading}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="language"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Language</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a language" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="English">English</SelectItem>
-                        <SelectItem value="Hindi">Hindi</SelectItem>
-                        <SelectItem value="Marathi">Marathi</SelectItem>
-                        <SelectItem value="Tamil">Tamil</SelectItem>
-                        <SelectItem value="Telugu">Telugu</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {isClient ? (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="topic"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Topic / Learning Objective</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="e.g., How to politely ask for directions."
+                            {...field}
+                            disabled={isLoading}
+                            rows={2}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="characters"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Characters (Optional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., Tourist, Police Officer"
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="setting"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Context (Optional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., On a busy street corner in a new city."
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="language"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Language</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a language" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="English">English</SelectItem>
+                            <SelectItem value="Hindi">Hindi</SelectItem>
+                            <SelectItem value="Marathi">Marathi</SelectItem>
+                            <SelectItem value="Tamil">Tamil</SelectItem>
+                            <SelectItem value="Telugu">Telugu</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              ) : (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="h-4 w-1/4 bg-muted rounded"></div>
+                    <div className="h-10 w-full bg-muted rounded"></div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 w-1/4 bg-muted rounded"></div>
+                    <div className="h-10 w-full bg-muted rounded"></div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 w-1/4 bg-muted rounded"></div>
+                    <div className="h-10 w-full bg-muted rounded"></div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 w-1/4 bg-muted rounded"></div>
+                    <div className="h-10 w-full bg-muted rounded"></div>
+                  </div>
+                </div>
+              )}
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading || !isClient}>
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
