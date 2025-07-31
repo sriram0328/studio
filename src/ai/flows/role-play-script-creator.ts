@@ -12,6 +12,7 @@ import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 import wav from 'wav';
+import {parse} from 'node-html-parser';
 
 // Helper to convert PCM to WAV
 async function toWav(pcmData: Buffer): Promise<string> {
@@ -77,6 +78,34 @@ The format must be:
 `,
 });
 
+// Single-speaker TTS fallback function
+async function generateSingleSpeakerAudio(text: string): Promise<string | null> {
+    try {
+        console.log("Falling back to single-speaker TTS.");
+        const plainText = text.replace(/\*\*(.*?):\*\*/g, '$1:').replace(/(\r\n|\n|\r)/gm, " ");
+        
+        const { media } = await ai.generate({
+            model: googleAI.model('gemini-2.5-flash-preview-tts'),
+            config: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Algenib' } } },
+            },
+            prompt: plainText,
+        });
+
+        if (!media?.url) return null;
+        
+        const audioBuffer = Buffer.from(media.url.substring(media.url.indexOf(',') + 1), 'base64');
+        const wavBase64 = await toWav(audioBuffer);
+        return 'data:audio/wav;base64,' + wavBase64;
+
+    } catch (fallbackError) {
+        console.error("Single-speaker TTS fallback also failed:", fallbackError);
+        return null;
+    }
+}
+
+
 const generateRolePlayScriptFlow = ai.defineFlow(
   {
     name: 'generateRolePlayScriptFlow',
@@ -99,16 +128,16 @@ const generateRolePlayScriptFlow = ai.defineFlow(
 
     // 2. Process script for TTS and generate audio
     try {
-      const lines = scriptText.split('\n').filter(line => line.trim() !== '');
+      const lines = scriptText.split('\n').filter(line => line.trim() !== '' && !line.trim().startsWith('('));
       const characterDialogues = lines.map(line => line.match(/^\s*\**(.+?)\**\s*:/)).filter(Boolean);
       const characters = [...new Set(characterDialogues.map(match => match![1].trim()))];
       
-      if (characters.length === 0 || characters.length > 5) {
-        console.warn(`Audio generation skipped: Found ${characters.length} characters.`);
-        return { script: scriptText };
+      if (characters.length < 2 || characters.length > 5) {
+        console.warn(`Multi-speaker audio generation skipped: Found ${characters.length} characters. Attempting fallback.`);
+        const singleSpeakerAudio = await generateSingleSpeakerAudio(scriptText);
+        return { script: scriptText, audioDataUri: singleSpeakerAudio || undefined };
       }
       
-      // Reformat the prompt for TTS by replacing markdown bold with the speaker tag
       const ttsPrompt = scriptText.replace(/(\r\n|\n|\r)/gm, "\n").replace(/\*\*(.*?):\*\*/g, '$1:');
 
       const prebuiltVoices = ['Algenib', 'Achernar', 'Enif', 'Fomalhaut', 'Hamal'];
@@ -127,7 +156,9 @@ const generateRolePlayScriptFlow = ai.defineFlow(
       });
 
       if (!media?.url) {
-        return { script: scriptText };
+         console.warn("Multi-speaker TTS returned no media. Attempting fallback.");
+         const singleSpeakerAudio = await generateSingleSpeakerAudio(scriptText);
+         return { script: scriptText, audioDataUri: singleSpeakerAudio || undefined };
       }
 
       const audioBuffer = Buffer.from(media.url.substring(media.url.indexOf(',') + 1), 'base64');
@@ -139,9 +170,9 @@ const generateRolePlayScriptFlow = ai.defineFlow(
       };
 
     } catch (error) {
-        console.error("Multi-speaker audio generation failed:", error);
-        // Fail gracefully, return the script without audio
-        return { script: scriptText };
+        console.error("Multi-speaker audio generation failed, attempting fallback:", error);
+        const singleSpeakerAudio = await generateSingleSpeakerAudio(scriptText);
+        return { script: scriptText, audioDataUri: singleSpeakerAudio || undefined };
     }
   }
 );
