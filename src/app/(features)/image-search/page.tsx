@@ -12,6 +12,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -79,7 +80,7 @@ export default function ImageSearchPage() {
               </Button>
             </CardFooter>
           </form>
-        </CardContent>
+        </Form>
       </Card>
 
       <Card className="lg:col-span-2 min-h-[60vh]">
