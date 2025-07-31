@@ -42,7 +42,7 @@ export default function ImageSearchPage() {
     const params = new URLSearchParams({
         tbm: "isch",
         q: data.query,
-        "tbs": "isz:l",
+        "tbs": "isz:l", // This parameter filters for large images
     });
     // Open the search results in a new tab
     window.open(`${baseUrl}?${params.toString()}`, '_blank');
