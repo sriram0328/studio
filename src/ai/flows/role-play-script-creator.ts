@@ -14,7 +14,7 @@ import {z} from 'genkit';
 const GenerateRolePlayScriptInputSchema = z.object({
   topic: z.string().describe('The main topic or learning objective of the role-play.'),
   characters: z.string().optional().describe('An optional comma-separated list of characters (e.g., "Cashier, Customer").'),
-  setting: z.string().optional().describe('The optional setting or context for the role-play (e.g., "At a grocery store").'),
+  setting: z.string().optional().describe('The optional context for the role-play (e.g., "At a grocery store").'),
   language: z.string().describe('The language for the script.'),
 });
 export type GenerateRolePlayScriptInput = z.infer<typeof GenerateRolePlayScriptInputSchema>;
@@ -40,7 +40,7 @@ Characters: {{{characters}}}
 {{/if}}
 
 {{#if setting}}
-Setting: {{{setting}}}
+Context: {{{setting}}}
 {{/if}}
 
 {{#unless characters}}
@@ -48,7 +48,7 @@ If characters are not provided, invent a simple and relevant set of characters f
 {{/unless}}
 
 {{#unless setting}}
-If a setting is not provided, create an appropriate setting for the topic and characters.
+If a context is not provided, create an appropriate context for the topic and characters.
 {{/unless}}
 
 The script should have clear dialogue for each character and simple stage directions. Format the output in Markdown.

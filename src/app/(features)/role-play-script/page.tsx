@@ -126,7 +126,7 @@ export default function RolePlayScriptPage() {
                 name="setting"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Setting / Context (Optional)</FormLabel>
+                    <FormLabel>Context (Optional)</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="e.g., On a busy street corner in a new city."
