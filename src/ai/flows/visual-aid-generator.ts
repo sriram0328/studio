@@ -34,7 +34,17 @@ const generateVisualAidFlow = ai.defineFlow(
     outputSchema: GenerateVisualAidOutputSchema,
   },
   async input => {
-    const sketchPrompt = `A high-quality, photorealistic image of: '${input.prompt}'. The image should be clear, well-lit, and suitable as a visual aid for children.`;
+    // A more detailed prompt for better educational images.
+    const sketchPrompt = `Create a vibrant, high-quality, educational illustration for a classroom setting. The image should be clear, simple, and engaging for children.
+    
+    Subject: '${input.prompt}'
+    
+    Instructions:
+    - The main subject should be the clear focus of the image.
+    - Use a simple, uncluttered background (like a soft gradient or a plain color) to avoid distractions.
+    - The style should be child-friendly, like a modern cartoon or a high-quality drawing.
+    - Ensure the colors are bright and appealing.
+    - The image must be easily understandable and directly represent the prompt.`;
     
     try {
       const {media} = await ai.generate({
