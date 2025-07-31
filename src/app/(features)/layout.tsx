@@ -18,6 +18,7 @@ import {
   Puzzle,
   Sparkles,
   Drama,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +43,7 @@ const menuItems = [
   { href: "/knowledge-assistant", label: "Knowledge Assistant", icon: BotMessageSquare },
   { href: "/ask-later", label: "Ask Later", icon: MessageSquarePlus },
   { href: "/visual-aid", label: "SmartVisuals", icon: FileImage },
+  { href: "/image-search", label: "Image Search", icon: Search },
   { href: "/lesson-planner", label: "Lesson Planner", icon: ListTodo },
   { href: "/role-play-script", label: "Role-Play Scripts", icon: Drama },
   { href: "/gamified-learning", label: "Learning Games", icon: Puzzle },
@@ -59,6 +61,8 @@ const featureRoutes: { [key: string]: string } = {
   "smart visuals": "/visual-aid",
   "smartvisuals": "/visual-aid",
   visuals: "/visual-aid",
+  "image search": "/image-search",
+  search: "/image-search",
   "lesson planner": "/lesson-planner",
   planner: "/lesson-planner",
   "role play script": "/role-play-script",
