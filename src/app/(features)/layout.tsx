@@ -37,7 +37,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
-  { href: "/hyperlocal-content", label: "Hyperlocal Content", icon: BookText },
+  { href: "/hyperlocal-content", label: "Story Creator", icon: BookText },
   { href: "/differentiated-worksheets", label: "Worksheets", icon: LayoutGrid },
   { href: "/knowledge-assistant", label: "Knowledge Assistant", icon: BotMessageSquare },
   { href: "/ask-later", label: "Ask Later", icon: MessageSquarePlus },
@@ -49,6 +49,8 @@ const menuItems = [
 
 const featureRoutes: { [key: string]: string } = {
   dashboard: "/",
+  "story creator": "/hyperlocal-content",
+  story: "/hyperlocal-content",
   "hyperlocal content": "/hyperlocal-content",
   hyperlocal: "/hyperlocal-content",
   content: "/hyperlocal-content",

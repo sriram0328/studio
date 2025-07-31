@@ -25,11 +25,11 @@ import {
 
 const features = [
   {
-    title: 'Hyperlocal Content',
+    title: 'Story Creator',
     description: 'Generate culturally relevant stories in local languages.',
     href: '/hyperlocal-content',
     icon: <BookText className="w-8 h-8 text-primary" />,
-    cta: 'Create Content',
+    cta: 'Create Story',
   },
   {
     title: 'Differentiated Worksheets',

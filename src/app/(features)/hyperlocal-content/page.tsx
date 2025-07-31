@@ -42,7 +42,7 @@ type GeneratedContent = {
   imageUrl: string;
 };
 
-export default function HyperlocalContentPage() {
+export default function StoryCreatorPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [generatedContent, setGeneratedContent] = useState<GeneratedContent | null>(null);
   const { toast } = useToast();
@@ -103,9 +103,9 @@ export default function HyperlocalContentPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
-              <CardTitle className="font-headline">Hyperlocal Content Generator</CardTitle>
+              <CardTitle className="font-headline">Story Creator</CardTitle>
               <CardDescription>
-                Generate a culturally relevant story in a local language, with a custom illustration.
+                Generate a culturally relevant story, with a custom illustration.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
