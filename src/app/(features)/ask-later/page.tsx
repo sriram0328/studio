@@ -19,7 +19,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mic, MicOff, Play, Pause, AlertCircle, HelpCircle } from "lucide-react";
+import { Loader2, Mic, MicOff, Play, Pause, AlertCircle, HelpCircle, RefreshCw } from "lucide-react";
 import { useSpeechToText } from "@/hooks/use-speech-to-text";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -72,6 +72,23 @@ export default function AskLaterPage() {
     }
   };
 
+  const handleGenerateAnswer = async (questionId: string, questionText: string) => {
+    try {
+      const result = await generateAnswerForLater({ question: questionText });
+      setQuestionQueue(prev => prev.map(q => q.id === questionId ? {
+        ...q,
+        status: 'answered',
+        answerText: result.answer,
+        answerImageUrl: result.imageUrl,
+        answerAudioUri: result.audioDataUri,
+      } : q));
+    } catch (error) {
+      console.error("Failed to generate answer:", error);
+      toast({ variant: 'destructive', title: "Generation Failed", description: "Couldn't generate an answer for this question." });
+      setQuestionQueue(prev => prev.map(q => q.id === questionId ? { ...q, status: 'error' } : q));
+    }
+  };
+
   const onSubmit = (data: FormValues) => {
     const newQuestionId = crypto.randomUUID();
     const newQuestion: QueuedQuestion = {
@@ -83,22 +100,16 @@ export default function AskLaterPage() {
     setQuestionQueue((prev) => [newQuestion, ...prev]);
     form.reset();
 
-    (async () => {
-      try {
-        const result = await generateAnswerForLater({ question: newQuestion.questionText });
-        setQuestionQueue(prev => prev.map(q => q.id === newQuestionId ? {
-          ...q,
-          status: 'answered',
-          answerText: result.answer,
-          answerImageUrl: result.imageUrl,
-          answerAudioUri: result.audioDataUri,
-        } : q));
-      } catch (error) {
-        console.error("Failed to generate answer:", error);
-        toast({ variant: 'destructive', title: "Generation Failed", description: "Couldn't generate an answer for this question." });
-        setQuestionQueue(prev => prev.map(q => q.id === newQuestionId ? { ...q, status: 'error' } : q));
-      }
-    })();
+    handleGenerateAnswer(newQuestionId, data.questionText);
+  };
+  
+  const handleRegenerate = (question: QueuedQuestion) => {
+    if (playingQuestionId === question.id) {
+      audioRef.current?.pause();
+      setPlayingQuestionId(null);
+    }
+    setQuestionQueue(prev => prev.map(q => q.id === question.id ? { ...q, status: 'processing', answerText: undefined, answerImageUrl: undefined, answerAudioUri: undefined } : q));
+    handleGenerateAnswer(question.id, question.questionText);
   };
   
   useEffect(() => {
@@ -217,12 +228,18 @@ export default function AskLaterPage() {
                            </div>
                         )}
                         <p className="whitespace-pre-wrap text-sm">{q.answerText}</p>
-                        {q.answerAudioUri && (
-                            <Button variant="outline" size="sm" onClick={() => handlePlayPause(q)}>
-                               {playingQuestionId === q.id ? <Pause className="mr-2 h-4 w-4"/> : <Play className="mr-2 h-4 w-4"/>}
-                               {playingQuestionId === q.id ? "Pause" : "Play Answer"}
-                            </Button>
-                        )}
+                        <div className="flex items-center gap-2">
+                          {q.answerAudioUri && (
+                              <Button variant="outline" size="sm" onClick={() => handlePlayPause(q)}>
+                                 {playingQuestionId === q.id ? <Pause className="mr-2 h-4 w-4"/> : <Play className="mr-2 h-4 w-4"/>}
+                                 {playingQuestionId === q.id ? "Pause" : "Play Answer"}
+                              </Button>
+                          )}
+                          <Button variant="secondary" size="sm" onClick={() => handleRegenerate(q)}>
+                            <RefreshCw className="mr-2 h-4 w-4"/>
+                            Regenerate
+                          </Button>
+                        </div>
                       </div>
                     )}
                   </AccordionContent>
