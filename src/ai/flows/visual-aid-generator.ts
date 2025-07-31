@@ -35,16 +35,17 @@ const generateVisualAidFlow = ai.defineFlow(
   },
   async input => {
     // A more detailed prompt for better educational images.
-    const sketchPrompt = `Create a vibrant, high-quality, educational illustration for a classroom setting. The image should be clear, simple, and engaging for children.
-    
-    Subject: '${input.prompt}'
-    
+    const sketchPrompt = `You are an expert science educator and diagram illustrator. Your task is to create a simple, clear, and scientifically accurate diagram for a classroom setting. The diagram should be easy for a child to understand.
+
+    Subject: Create a diagram of '${input.prompt}'.
+
     Instructions:
-    - The main subject should be the clear focus of the image.
-    - Use a simple, uncluttered background (like a soft gradient or a plain color) to avoid distractions.
-    - The style should be child-friendly, like a modern cartoon or a high-quality drawing.
-    - Ensure the colors are bright and appealing.
-    - The image must be easily understandable and directly represent the prompt.`;
+    1.  **Accuracy is the top priority.** The diagram must correctly represent the scientific concept.
+    2.  **Simplicity is key.** Use simple shapes and clear labels. Avoid unnecessary clutter.
+    3.  **Educational Style:** The style should be like a clear, modern textbook illustration or a simple blackboard sketch.
+    4.  **No Text in the Image:** Do not write any words, titles, or labels directly on the image itself. The diagram should be purely visual.
+    
+    Example: If the prompt is "the water cycle," you should draw a simple landscape with the sun, clouds, water evaporating from a lake, condensation into clouds, and precipitation (rain).`;
     
     try {
       const {media} = await ai.generate({
