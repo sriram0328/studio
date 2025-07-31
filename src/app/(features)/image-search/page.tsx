@@ -26,7 +26,6 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function ImageSearchPage() {
-  const [searchUrl, setSearchUrl] = useState<string | null>(null);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -39,26 +38,25 @@ export default function ImageSearchPage() {
   });
 
   const onSubmit = (data: FormValues) => {
-    // This creates a search URL for Google Images. 
-    // You can replace this with your Google Custom Search Engine URL.
     const baseUrl = "https://www.google.com/search";
     const params = new URLSearchParams({
-        tbm: "isch", // Specifies image search
+        tbm: "isch",
         q: data.query,
-        "tbs": "isz:l", // large image size
+        "tbs": "isz:l",
     });
-    setSearchUrl(`${baseUrl}?${params.toString()}`);
+    // Open the search results in a new tab
+    window.open(`${baseUrl}?${params.toString()}`, '_blank');
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-      <Card className="lg:col-span-1">
+    <div className="flex justify-center">
+      <Card className="w-full max-w-2xl">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
               <CardTitle className="font-headline">Classroom Image Search</CardTitle>
               <CardDescription>
-                Find high-quality images for your lessons from the web.
+                Find high-quality images for your lessons. Search results will open in a new tab.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -89,33 +87,11 @@ export default function ImageSearchPage() {
             <CardFooter>
               <Button type="submit" disabled={!isClient}>
                 <Search className="mr-2 h-4 w-4" />
-                Search Images
+                Search in New Tab
               </Button>
             </CardFooter>
           </form>
         </Form>
-      </Card>
-
-      <Card className="lg:col-span-2 min-h-[60vh]">
-        <CardHeader>
-          <CardTitle className="font-headline">Search Results</CardTitle>
-          <CardDescription>
-            Your image search results will be displayed below.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="h-[calc(60vh-4rem)]">
-          {searchUrl ? (
-            <iframe
-              src={searchUrl}
-              title="Image Search Results"
-              className="w-full h-full border-2 border-dashed rounded-lg"
-            />
-          ) : (
-            <div className="flex items-center justify-center h-full text-center text-muted-foreground bg-muted/50 rounded-lg">
-              <p>Enter a search term to begin.</p>
-            </div>
-          )}
-        </CardContent>
       </Card>
     </div>
   );
