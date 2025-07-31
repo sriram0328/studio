@@ -105,7 +105,7 @@ export default function LessonPlannerPage() {
                     <FormControl>
                       <div className="relative">
                         <Textarea
-                          placeholder="chapter 1 the solar system topic 1 the sun topic 2 the moon topic 3 the air topic 4 the earth"
+                          placeholder={`Chapter 1: The Solar System\n- The Sun\n- The Moon\n- The Earth\n\nChapter 2: Our Environment\n- Air\n- Water`}
                           rows={6}
                           {...field}
                           disabled={isLoading || isListening}
