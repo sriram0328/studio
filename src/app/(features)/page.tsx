@@ -53,7 +53,7 @@ const features = [
     cta: 'Open Queue',
   },
   {
-    title: 'Visual Aids',
+    title: 'SmartVisuals',
     description: 'Generate blackboard-friendly sketches for any topic.',
     href: '/visual-aid',
     icon: <FileImage className="w-8 h-8 text-primary" />,

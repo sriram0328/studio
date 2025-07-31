@@ -89,7 +89,7 @@ export default function VisualAidPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
-              <CardTitle className="font-headline">Visual Aid Generator</CardTitle>
+              <CardTitle className="font-headline">SmartVisuals</CardTitle>
               <CardDescription>
                 Generate a blackboard-friendly sketch for any topic.
               </CardDescription>
