@@ -5,6 +5,8 @@ import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { knowledgeAssistant } from "@/ai/flows/knowledge-assistant";
 import { generateSpeech } from "@/ai/flows/text-to-speech";
 import { Button } from "@/components/ui/button";
@@ -196,7 +198,17 @@ export default function KnowledgeAssistantPage() {
                     : "bg-muted"
                 )}
               >
-                <p className="whitespace-pre-wrap text-sm p-3">{message.content}</p>
+                <div className="p-3">
+                  <ReactMarkdown 
+                    className="markdown-content text-sm"
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                        p: ({node, ...props}) => <p className="mb-0" {...props} />,
+                    }}
+                  >
+                    {message.content}
+                  </ReactMarkdown>
+                </div>
                 {message.role === 'assistant' && message.audioDataUri && (
                   <div className="border-t border-muted-foreground/20 px-3 py-1 flex items-center">
                     <Button
@@ -304,3 +316,5 @@ export default function KnowledgeAssistantPage() {
     </div>
   );
 }
+
+    
