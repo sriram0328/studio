@@ -74,7 +74,7 @@ export default function AskLaterPage() {
 
   const handleGenerateAnswer = async (questionId: string, questionText: string) => {
     try {
-      const result = await generateAnswerForLater({ question: questionText });
+      const result = await generateAnswerForLater({ question: questionText, language: 'English' });
       setQuestionQueue(prev => prev.map(q => q.id === questionId ? {
         ...q,
         status: 'answered',

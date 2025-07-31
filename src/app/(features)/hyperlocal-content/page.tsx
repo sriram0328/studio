@@ -57,6 +57,7 @@ export default function HyperlocalContentPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       prompt: "",
+      language: "English",
     },
   });
 

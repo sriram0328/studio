@@ -64,6 +64,7 @@ export default function RolePlayScriptPage() {
       topic: "",
       characters: "",
       setting: "",
+      language: "English",
     },
   });
   
