@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Search } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const formSchema = z.object({
   query: z.string().min(2, "Search query must be at least 2 characters long."),
@@ -26,6 +27,11 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function ImageSearchPage() {
   const [searchUrl, setSearchUrl] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -56,25 +62,32 @@ export default function ImageSearchPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <FormField
-                control={form.control}
-                name="query"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Search for Images</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., Photosynthesis diagram"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {isClient ? (
+                  <FormField
+                    control={form.control}
+                    name="query"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Search for Images</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., Photosynthesis diagram"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              ) : (
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-1/4" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              )}
             </CardContent>
             <CardFooter>
-              <Button type="submit">
+              <Button type="submit" disabled={!isClient}>
                 <Search className="mr-2 h-4 w-4" />
                 Search Images
               </Button>
