@@ -71,12 +71,12 @@ export default function VisualAidPage() {
       try {
         const result = await generateVisualAid(data);
         setImageUrl(result.mediaUrl);
-      } catch (error) {
+      } catch (error: any) {
         console.error(error);
         toast({
           variant: "destructive",
           title: "Error",
-          description: "Failed to generate visual aid. Please try again.",
+          description: error.message || "Failed to generate visual aid. Please try again.",
         });
       } finally {
         setIsLoading(false);
@@ -106,7 +106,7 @@ export default function VisualAidPage() {
                       <FormControl>
                         <div className="relative">
                           <Input
-                            placeholder="e.g., A smiling sun. Or, click the mic to speak."
+                            placeholder="e.g., Simple diagram of the water cycle"
                             {...field}
                             disabled={isLoading || isListening}
                           />
