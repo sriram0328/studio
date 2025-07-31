@@ -11,6 +11,7 @@ import {
   MessageSquarePlus,
   Puzzle,
   Hourglass,
+  Drama,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -66,6 +67,13 @@ const features = [
     cta: 'Plan Lessons',
   },
   {
+    title: 'Role-Play Scripts',
+    description: 'Create educational role-play scripts for any scenario.',
+    href: '/role-play-script',
+    icon: <Drama className="w-8 h-8 text-primary" />,
+    cta: 'Create Scripts',
+  },
+  {
     title: 'Learning Games',
     description: 'Engage students with interactive quizzes, puzzles, and games.',
     href: '/gamified-learning',
@@ -86,7 +94,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {features.map((feature) => (
           <Card key={feature.title} className="flex flex-col transition-transform duration-200 hover:scale-[1.02] hover:shadow-lg">
             <CardHeader className="flex flex-row items-start gap-4">

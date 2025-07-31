@@ -17,6 +17,7 @@ import {
   MicOff,
   Puzzle,
   Sparkles,
+  Drama,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +43,7 @@ const menuItems = [
   { href: "/ask-later", label: "Ask Later", icon: MessageSquarePlus },
   { href: "/visual-aid", label: "Visual Aids", icon: FileImage },
   { href: "/lesson-planner", label: "Lesson Planner", icon: ListTodo },
+  { href: "/role-play-script", label: "Role-Play Scripts", icon: Drama },
   { href: "/gamified-learning", label: "Learning Games", icon: Puzzle },
 ];
 
@@ -60,6 +62,9 @@ const featureRoutes: { [key: string]: string } = {
   visuals: "/visual-aid",
   "lesson planner": "/lesson-planner",
   planner: "/lesson-planner",
+  "role play script": "/role-play-script",
+  "role play": "/role-play-script",
+  script: "/role-play-script",
   "learning games": "/gamified-learning",
   games: "/gamified-learning",
 };

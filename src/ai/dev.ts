@@ -9,3 +9,4 @@ import '@/ai/flows/visual-aid-generator.ts';
 import '@/ai/flows/knowledge-assistant.ts';
 import '@/ai/flows/text-to-speech.ts';
 import '@/ai/flows/ask-later-generator.ts';
+import '@/ai/flows/role-play-script-creator.ts';
