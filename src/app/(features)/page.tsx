@@ -54,18 +54,11 @@ const features = [
     cta: 'Open Queue',
   },
   {
-    title: 'SmartVisuals',
-    description: 'Generate blackboard-friendly sketches for any topic.',
+    title: 'Visual Aids',
+    description: 'Generate AI sketches or search the web for images.',
     href: '/visual-aid',
     icon: <FileImage className="w-8 h-8 text-primary" />,
     cta: 'Create Visuals',
-  },
-  {
-    title: 'Classroom Image Search',
-    description: 'Find real-world photos and diagrams for your lessons.',
-    href: '/image-search',
-    icon: <Search className="w-8 h-8 text-primary" />,
-    cta: 'Search Images',
   },
   {
     title: 'Lesson Planner',
