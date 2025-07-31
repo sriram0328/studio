@@ -262,59 +262,64 @@ export default function KnowledgeAssistantPage() {
         </div>
       </ScrollArea>
       <div className="p-4 border-t bg-background/80 backdrop-blur-sm">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-2">
-            <FormField
-              control={form.control}
-              name="question"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <FormControl>
-                    <div className="relative w-full">
-                      <Input
-                        placeholder="e.g., Why is the sky blue?"
-                        {...field}
-                        disabled={isLoading || isListening}
-                        autoComplete="off"
-                        className={hasRecognitionSupport ? "pr-10" : ""}
-                      />
-                      {isClient && hasRecognitionSupport && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
-                          onClick={handleListenClick}
-                          disabled={isLoading}
-                        >
-                          {isListening ? (
-                            <MicOff className="h-4 w-4 text-destructive" />
-                          ) : (
-                            <Mic className="h-4 w-4" />
-                          )}
-                          <span className="sr-only">
-                            {isListening ? "Stop listening" : "Start listening"}
-                          </span>
-                        </Button>
-                      )}
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" disabled={isLoading || isListening} size="icon" aria-label="Send message">
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="w-4 h-4" />
-              )}
-            </Button>
-          </form>
-        </Form>
+        {isClient ? (
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-center gap-2">
+                <FormField
+                control={form.control}
+                name="question"
+                render={({ field }) => (
+                    <FormItem className="flex-1">
+                    <FormControl>
+                        <div className="relative w-full">
+                        <Input
+                            placeholder="e.g., Why is the sky blue?"
+                            {...field}
+                            disabled={isLoading || isListening}
+                            autoComplete="off"
+                            className={hasRecognitionSupport ? "pr-10" : ""}
+                        />
+                        {hasRecognitionSupport && (
+                            <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                            onClick={handleListenClick}
+                            disabled={isLoading}
+                            >
+                            {isListening ? (
+                                <MicOff className="h-4 w-4 text-destructive" />
+                            ) : (
+                                <Mic className="h-4 w-4" />
+                            )}
+                            <span className="sr-only">
+                                {isListening ? "Stop listening" : "Start listening"}
+                            </span>
+                            </Button>
+                        )}
+                        </div>
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <Button type="submit" disabled={isLoading || isListening} size="icon" aria-label="Send message">
+                {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                    <Send className="w-4 h-4" />
+                )}
+                </Button>
+            </form>
+            </Form>
+        ) : (
+          <div className="flex items-center gap-2">
+            <div className="h-10 bg-muted w-full rounded-md" />
+            <div className="h-10 w-10 bg-muted rounded-md" />
+          </div>
+        )}
       </div>
     </div>
   );
 }
-
-    
