@@ -12,7 +12,6 @@ import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 import wav from 'wav';
-import { parse } from 'node-html-parser';
 
 // Helper to convert PCM to WAV
 async function toWav(pcmData: Buffer): Promise<string> {
@@ -100,15 +99,17 @@ const generateRolePlayScriptFlow = ai.defineFlow(
 
     // 2. Process script for TTS and generate audio
     try {
-      const root = parse(scriptText);
-      const characterDialogues = root.querySelectorAll('strong');
-      const characters = [...new Set(characterDialogues.map(c => c.text.replace(':', '').trim()))];
+      const lines = scriptText.split('\n').filter(line => line.trim() !== '');
+      const characterDialogues = lines.map(line => line.match(/^\s*\**(.+?)\**\s*:/)).filter(Boolean);
+      const characters = [...new Set(characterDialogues.map(match => match![1].trim()))];
       
       if (characters.length === 0 || characters.length > 5) {
+        console.warn(`Audio generation skipped: Found ${characters.length} characters.`);
         return { script: scriptText };
       }
       
-      const ttsPrompt = scriptText.replace(/(\r\n|\n|\r)/gm, "\n").replace(/\*\*(.*?)\*\*/g, '$1');
+      // Reformat the prompt for TTS by replacing markdown bold with the speaker tag
+      const ttsPrompt = scriptText.replace(/(\r\n|\n|\r)/gm, "\n").replace(/\*\*(.*?):\*\*/g, '$1:');
 
       const prebuiltVoices = ['Algenib', 'Achernar', 'Enif', 'Fomalhaut', 'Hamal'];
       const speakerVoiceConfigs = characters.map((char, index) => ({
