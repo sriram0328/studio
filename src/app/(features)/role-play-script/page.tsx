@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { generateRolePlayScript } from "@/ai/flows/role-play-script-creator";
+import { generateRolePlayScript, generateAudioForScript } from "@/ai/flows/role-play-script-creator";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Play, Pause } from "lucide-react";
+import { Loader2, Play, Pause, CircleDashed } from "lucide-react";
 import { GeneratingLoader } from "@/components/ui/generating-loader";
 
 const formSchema = z.object({
@@ -46,7 +46,8 @@ type GeneratedOutput = {
 }
 
 export default function RolePlayScriptPage() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingScript, setIsGeneratingScript] = useState(false);
+  const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [generatedOutput, setGeneratedOutput] = useState<GeneratedOutput | null>(null);
   const { toast } = useToast();
   const [isPlaying, setIsPlaying] = useState(false);
@@ -86,35 +87,55 @@ export default function RolePlayScriptPage() {
       }
   }
 
-  const onSubmit = (data: FormValues) => {
-    setIsLoading(true);
-    setGeneratedOutput(null);
-    if (audioRef.current) {
-        audioRef.current.pause();
-        setIsPlaying(false);
-    }
-    setTimeout(async () => {
-      try {
-        const result = await generateRolePlayScript(data);
-        setGeneratedOutput(result);
+  const handleAudioGeneration = async (script: string) => {
+    setIsGeneratingAudio(true);
+    try {
+        const result = await generateAudioForScript(script);
+        setGeneratedOutput(prev => prev ? { ...prev, audioDataUri: result.audioDataUri } : null);
         if (!result.audioDataUri) {
             toast({
                 title: "Audio Not Available",
                 description: "The script was generated, but audio playback is not available for it.",
             });
         }
-      } catch (error: any) {
-        console.error(error);
+    } catch (error) {
+        console.error("Audio generation failed:", error);
         toast({
-          variant: "destructive",
-          title: "Error Generating Script",
-          description: error.message || "An unexpected error occurred. Please try again.",
+            variant: "destructive",
+            title: "Audio Generation Failed",
+            description: "Could not generate audio for the script.",
         });
-      } finally {
-        setIsLoading(false);
-      }
-    }, 0);
+    } finally {
+        setIsGeneratingAudio(false);
+    }
+  }
+
+  const onSubmit = async (data: FormValues) => {
+    setIsGeneratingScript(true);
+    setGeneratedOutput(null);
+    if (audioRef.current) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+    }
+
+    try {
+      const scriptResult = await generateRolePlayScript(data);
+      setGeneratedOutput({ script: scriptResult });
+      // Trigger audio generation in the background
+      handleAudioGeneration(scriptResult);
+    } catch (error: any) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Error Generating Script",
+        description: error.message || "An unexpected error occurred. Please try again.",
+      });
+    } finally {
+      setIsGeneratingScript(false);
+    }
   };
+
+  const isLoading = isGeneratingScript;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -252,7 +273,13 @@ export default function RolePlayScriptPage() {
               <CardTitle className="font-headline">Generated Script</CardTitle>
               <CardDescription>Your role-play script will appear here.</CardDescription>
             </div>
-            {generatedOutput?.audioDataUri && (
+            {isGeneratingAudio && (
+                <Button variant="outline" disabled>
+                    <CircleDashed className="mr-2 h-4 w-4 animate-spin" />
+                    Generating Audio...
+                </Button>
+            )}
+            {!isGeneratingAudio && generatedOutput?.audioDataUri && (
                 <Button variant="outline" onClick={handlePlayPause}>
                     {isPlaying ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
                     {isPlaying ? "Pause" : "Play Script"}
@@ -261,13 +288,13 @@ export default function RolePlayScriptPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {isLoading && <GeneratingLoader>Writing your script...</GeneratingLoader>}
+          {isGeneratingScript && <GeneratingLoader>Writing your script...</GeneratingLoader>}
           {generatedOutput && (
             <div className="markdown-content text-sm p-4 bg-muted/50 rounded-lg max-h-[60vh] overflow-y-auto">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{generatedOutput.script}</ReactMarkdown>
             </div>
           )}
-          {!isLoading && !generatedOutput && (
+          {!isGeneratingScript && !generatedOutput && (
             <div className="flex items-center justify-center h-48 text-center text-muted-foreground">
               <p>Waiting for script details...</p>
             </div>
