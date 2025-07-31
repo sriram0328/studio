@@ -33,8 +33,8 @@ import { GeneratingLoader } from "@/components/ui/generating-loader";
 
 const formSchema = z.object({
   topic: z.string().min(5, "Topic must be at least 5 characters long."),
-  characters: z.string().min(3, "Please define at least one character."),
-  setting: z.string().min(5, "Setting must be at least 5 characters long."),
+  characters: z.string().optional(),
+  setting: z.string().optional(),
   language: z.string({ required_error: "Please select a language." }),
 });
 
@@ -82,7 +82,7 @@ export default function RolePlayScriptPage() {
             <CardHeader>
               <CardTitle className="font-headline">Role-Play Script Creator</CardTitle>
               <CardDescription>
-                Create a script for an educational role-play scenario.
+                Create a script for an educational role-play scenario. Just provide a topic, and the AI will do the rest!
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -109,7 +109,7 @@ export default function RolePlayScriptPage() {
                 name="characters"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Characters</FormLabel>
+                    <FormLabel>Characters (Optional)</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="e.g., Tourist, Police Officer"
@@ -126,7 +126,7 @@ export default function RolePlayScriptPage() {
                 name="setting"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Setting / Context</FormLabel>
+                    <FormLabel>Setting / Context (Optional)</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="e.g., On a busy street corner in a new city."

@@ -13,8 +13,8 @@ import {z} from 'genkit';
 
 const GenerateRolePlayScriptInputSchema = z.object({
   topic: z.string().describe('The main topic or learning objective of the role-play.'),
-  characters: z.string().describe('A comma-separated list of characters in the script (e.g., "Cashier, Customer").'),
-  setting: z.string().describe('The setting or context for the role-play (e.g., "At a grocery store").'),
+  characters: z.string().optional().describe('An optional comma-separated list of characters (e.g., "Cashier, Customer").'),
+  setting: z.string().optional().describe('The optional setting or context for the role-play (e.g., "At a grocery store").'),
   language: z.string().describe('The language for the script.'),
 });
 export type GenerateRolePlayScriptInput = z.infer<typeof GenerateRolePlayScriptInputSchema>;
@@ -33,9 +33,23 @@ const scriptPrompt = ai.definePrompt({
   prompt: `You are an expert scriptwriter for educational content. Create a short, simple, and clear role-play script for students based on the following details. The script should be easy to perform in a classroom setting.
 
 Topic/Learning Objective: {{{topic}}}
-Characters: {{{characters}}}
-Setting: {{{setting}}}
 Language: {{{language}}}
+
+{{#if characters}}
+Characters: {{{characters}}}
+{{/if}}
+
+{{#if setting}}
+Setting: {{{setting}}}
+{{/if}}
+
+{{#unless characters}}
+If characters are not provided, invent a simple and relevant set of characters for the topic.
+{{/unless}}
+
+{{#unless setting}}
+If a setting is not provided, create an appropriate setting for the topic and characters.
+{{/unless}}
 
 The script should have clear dialogue for each character and simple stage directions. Format the output in Markdown.
 `,
