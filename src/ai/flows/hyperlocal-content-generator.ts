@@ -67,7 +67,10 @@ const generateHyperlocalContentFlow = ai.defineFlow(
     }
 
     // 2. Generate image based on the generated story for better context.
-    const imageGenerationPrompt = `Generate a high-quality, photorealistic image that vividly illustrates the following children's story. Capture the main characters and the essence of the scene. The image should be vibrant, clear, and engaging for kids. Here is the story: '${story}'`;
+    const imageGenerationPrompt = `Generate a high-quality, photorealistic image that vividly illustrates the following children's story. Capture the main characters and the essence of the scene. The image should be vibrant, clear, and engaging for kids.
+    IMPORTANT: Do not include any text, words, or letters in the image. The image must be purely visual.
+    
+    Here is the story for context: '${story}'`;
 
     // Gracefully handle image generation failure with a fallback.
     try {
