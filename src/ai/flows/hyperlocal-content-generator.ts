@@ -49,8 +49,8 @@ const generateHyperlocalContentFlow = ai.defineFlow(
   },
   async input => {
     let story: string;
+    // 1. Generate story text
     try {
-      // 1. Generate story
       const { output: storyOutput } = await storyPrompt(input);
       if (!storyOutput?.story) {
           throw new Error('Failed to generate a story.');
@@ -58,25 +58,48 @@ const generateHyperlocalContentFlow = ai.defineFlow(
       story = storyOutput.story;
     } catch (error) {
         console.error("Story generation failed:", error);
-        // Re-throw a more specific, user-friendly error message for overload cases.
         if (error instanceof Error && (error.message.includes('503') || error.message.includes('overloaded'))) {
             throw new Error("The AI model is currently busy. Please try again in a moment.");
         }
-        // For other errors, re-throw a generic failure message.
         throw new Error('Failed to generate a story. Please try again.');
     }
 
-    // 2. Generate image based on the generated story for better context.
-    const imageGenerationPrompt = `Generate a high-quality, photorealistic image that vividly illustrates the following children's story. Capture the main characters and the essence of the scene. The image should be vibrant, clear, and engaging for kids.
-    IMPORTANT: Do not include any text, words, or letters in the image. The image must be purely visual.
-    
-    Here is the story for context: '${story}'`;
+    // 2. Generate a purely visual prompt from the story.
+    let imageGenerationPrompt: string;
+    try {
+        const visualPromptGenerator = ai.definePrompt({
+            name: 'visualPromptGenerator',
+            input: { schema: z.object({ story: z.string() }) },
+            output: { schema: z.object({ visualPrompt: z.string() })},
+            prompt: `Read the following children's story. Based on the story, create a short, purely visual prompt for an AI image generator. The prompt should describe the main characters and the key scene in a simple, descriptive way. Do not include any text, names, or words from the story itself.
+            
+            Story:
+            {{{story}}}
+            
+            Visual Prompt:`
+        });
+        const { output: visualPromptOutput } = await visualPromptGenerator({ story });
+        if (!visualPromptOutput?.visualPrompt) {
+            throw new Error("Could not derive a visual prompt from the story.");
+        }
+        imageGenerationPrompt = visualPromptOutput.visualPrompt;
+    } catch (error) {
+        console.warn("Visual prompt generation failed. Using fallback.", error);
+        // Fallback to a simpler prompt if the visual prompt generation fails
+        imageGenerationPrompt = `A beautiful and vibrant illustration for a children's story, in a culturally relevant style.`;
+    }
 
-    // Gracefully handle image generation failure with a fallback.
+    // 3. Generate image using the new, clean visual prompt.
+    // This prompt explicitly forbids text.
+    const finalImagePrompt = `
+    ${imageGenerationPrompt}. 
+    The style should be a high-quality, photorealistic image that vividly illustrates a children's story. The image should be vibrant, clear, and engaging for kids.
+    IMPORTANT: Do not include any text, words, or letters in the image. The image must be purely visual.`;
+    
     try {
         const { media } = await ai.generate({
             model: 'googleai/gemini-2.0-flash-preview-image-generation',
-            prompt: imageGenerationPrompt,
+            prompt: finalImagePrompt,
             config: {
                 responseModalities: ['TEXT', 'IMAGE'],
             },
@@ -95,7 +118,7 @@ const generateHyperlocalContentFlow = ai.defineFlow(
     // Fallback for image generation failure
     return {
       story: story,
-      imageUrl: 'https://placehold.co/512x288.png', // aspect-video
+      imageUrl: 'https://placehold.co/512x288.png',
     }
   }
 );
