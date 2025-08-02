@@ -96,21 +96,13 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     };
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let final_transcript = '';
-      let interim_transcript = '';
-
-      for (let i = 0; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          final_transcript += event.results[i][0].transcript;
-        } else {
-          interim_transcript += event.results[i][0].transcript;
-        }
-      }
-
-      const fullTranscript = (final_transcript + interim_transcript).trim();
+      const transcript = Array.from(event.results)
+        .map(result => result[0])
+        .map(result => result.transcript)
+        .join('');
 
       if (isTranscriptMode) {
-        propsRef.current.onTranscript?.(fullTranscript);
+        propsRef.current.onTranscript?.(transcript);
       }
 
       const lastResult = event.results[event.results.length - 1];
