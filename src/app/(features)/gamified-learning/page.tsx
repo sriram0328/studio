@@ -207,15 +207,15 @@ export default function GamifiedLearningPage() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Award className="w-8 h-8 text-yellow-500" />
-                    <span>Level Complete!</span>
+                    <span className="text-2xl md:text-3xl">Level Complete!</span>
                 </CardTitle>
                 <CardDescription>Great job! Here are your results.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-xl">You earned <span className="font-bold text-primary">{lastGameScore}</span> points.</p>
+                <p className="text-lg md:text-xl">You earned <span className="font-bold text-primary">{lastGameScore}</span> points.</p>
                 <p className="text-base mt-2">Your total score is <span className="font-bold">{score}</span>.</p>
             </CardContent>
-            <CardFooter className="flex justify-end gap-2">
+            <CardFooter className="flex flex-col sm:flex-row justify-end gap-2">
                 <Button variant="outline" onClick={handleEndSession}>
                     <ArrowLeft className="mr-2 h-4 w-4"/> Back to Games
                 </Button>
@@ -231,13 +231,13 @@ export default function GamifiedLearningPage() {
 
     if (activeGame) {
         return (
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4 md:gap-6">
                  <Card>
-                    <CardHeader>
-                        <div className="flex justify-between items-start">
+                    <CardHeader className="p-4">
+                        <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
                             <div>
                                 <CardTitle className="font-headline">{gameOptions.find(g => g.type === activeGame)?.title}</CardTitle>
-                                <div className="flex items-center gap-4 text-sm pt-2">
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm pt-2">
                                     <div className="flex items-center gap-2">
                                         <Star className="w-4 h-4 text-yellow-400" />
                                         <span className="font-semibold">{score} Points</span>
@@ -249,8 +249,8 @@ export default function GamifiedLearningPage() {
                                     </div>
                                 </div>
                             </div>
-                            <Button variant="outline" onClick={handleEndSession} disabled={isGameCompleted}>
-                                <ArrowLeft className="mr-2 h-4 w-4"/> Back to Games
+                            <Button variant="outline" onClick={handleEndSession} disabled={isGameCompleted} size="sm">
+                                <ArrowLeft className="mr-2 h-4 w-4"/> Back
                             </Button>
                         </div>
                     </CardHeader>
@@ -264,28 +264,28 @@ export default function GamifiedLearningPage() {
     }
     
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 md:gap-6">
              <Card className="w-full">
-                <CardHeader>
-                    <CardTitle className="font-headline">Learning Games Arcade</CardTitle>
+                <CardHeader className="p-4 md:p-6">
+                    <CardTitle className="font-headline text-2xl md:text-3xl">Learning Games Arcade</CardTitle>
                     <CardDescription>Choose a game to start a new learning session.</CardDescription>
                 </CardHeader>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                 {gameOptions.map((game) => (
                     <Card key={game.type} className="flex flex-col">
-                        <CardHeader className="flex-row items-center gap-4">
+                        <CardHeader className="flex-row items-center gap-4 p-4">
                             <div className="p-3 border rounded-lg bg-primary/10">
-                                <game.icon className="w-8 h-8 text-primary" />
+                                <game.icon className="w-6 h-6 md:w-8 md:h-8 text-primary" />
                             </div>
                             <div>
-                                <CardTitle className="font-headline text-xl">{game.title}</CardTitle>
-                                <CardDescription className="pt-1">{game.description}</CardDescription>
+                                <CardTitle className="font-headline text-lg md:text-xl">{game.title}</CardTitle>
+                                <CardDescription className="pt-1 text-sm">{game.description}</CardDescription>
                             </div>
                         </CardHeader>
-                        <CardContent className="flex-grow flex items-end justify-end">
-                            <Button onClick={() => handleSelectGame(game.type)}>Play Game</Button>
+                        <CardContent className="flex-grow flex items-end justify-end p-4 pt-0">
+                            <Button onClick={() => handleSelectGame(game.type)} size="sm">Play Game</Button>
                         </CardContent>
                     </Card>
                 ))}

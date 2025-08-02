@@ -26,7 +26,7 @@ const shuffleWord = (word: string): string => {
     [a[i], a[j]] = [a[j], a[i]];
   }
   // Ensure the shuffled word is not the same as the original
-  if (a.join('') === word) {
+  if (a.join('') === word && word.length > 1) {
     return shuffleWord(word);
   }
   return a.join('');
@@ -70,31 +70,31 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="p-4">
         <div className="flex justify-between items-center mb-2">
-            <CardTitle>Word Scramble</CardTitle>
+            <CardTitle className="text-xl">Word Scramble</CardTitle>
             <div className="text-sm font-semibold text-muted-foreground">
                 Puzzle {currentPuzzleIndex + 1} / {puzzles.length}
             </div>
         </div>
         <Progress value={progress} />
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center gap-6 p-4 md:p-8">
+      <CardContent className="flex flex-col items-center justify-center gap-4 p-4 md:gap-6 md:p-8">
         {isSolved && !isComplete ? (
             <div className='flex flex-col items-center gap-4 text-green-500'>
-                <CheckCircle className='w-16 h-16' />
-                <p className="text-2xl font-bold">Solved!</p>
+                <CheckCircle className='w-12 h-12 md:w-16 md:h-16' />
+                <p className="text-xl md:text-2xl font-bold">Solved!</p>
             </div>
         ) : (
             <>
-                <p className="text-3xl md:text-4xl font-bold tracking-widest text-center uppercase text-primary">
+                <p className="text-2xl md:text-4xl font-bold tracking-widest text-center uppercase text-primary">
                     {scrambledWord}
                 </p>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Lightbulb className="w-4 h-4" />
                     <span>Hint: {currentPuzzle.hint}</span>
                 </div>
-                <div className="flex w-full max-w-sm items-center space-x-2">
+                <div className="flex w-full max-w-xs sm:max-w-sm items-center space-x-2">
                     <Input
                         type="text"
                         placeholder="Your guess..."

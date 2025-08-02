@@ -30,6 +30,7 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
   const gridClass = useMemo(() => {
     const count = items.length;
     if (count <= 6) return "grid-cols-3";
+    if (count <= 8) return "grid-cols-4";
     if (count <= 12) return "grid-cols-4";
     if (count <= 16) return "grid-cols-4";
     return "grid-cols-4";
@@ -83,12 +84,12 @@ export function MemoryGame({ items, onGameComplete }: MemoryGameProps) {
 
   return (
     <UICard>
-      <CardHeader>
-        <CardTitle>Memory Match</CardTitle>
+      <CardHeader className="p-4">
+        <CardTitle className="text-xl">Memory Match</CardTitle>
         <CardDescription>Find all the matching pairs!</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-4 p-2 md:p-6">
-        <div className={cn("grid w-full max-w-md gap-2 sm:gap-4", gridClass)}>
+        <div className={cn("grid w-full max-w-sm sm:max-w-md gap-2 sm:gap-3", gridClass)}>
           {items.map((item, index) => {
             const isFlipped = flippedCards.includes(index) || matchedPairs.includes(item.type);
             const Icon = ICONS[item.type] || BrainCircuit;
