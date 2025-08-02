@@ -79,8 +79,8 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
         </div>
         <Progress value={progress} />
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center gap-6 p-8">
-        <p className="text-2xl font-bold text-center md:text-3xl">
+      <CardContent className="flex flex-col items-center justify-center gap-6 p-4 md:p-8">
+        <p className="text-xl font-bold text-center md:text-3xl">
             {currentQuestion.questionText}
         </p>
         <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
@@ -93,7 +93,7 @@ export function QuizGame({ questions, onGameComplete }: QuizGameProps) {
                 onClick={() => handleAnswerClick(option)}
                 disabled={isAnswered || isComplete}
                 className={cn(
-                  "h-20 text-2xl font-bold",
+                  "h-16 text-xl md:h-20 md:text-2xl font-bold",
                   isAnswered && isCorrect && "bg-green-500 hover:bg-green-500 text-white",
                   isAnswered && isSelected && !isCorrect && "bg-destructive hover:bg-destructive text-destructive-foreground"
                 )}

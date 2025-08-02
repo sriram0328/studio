@@ -79,7 +79,7 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
         </div>
         <Progress value={progress} />
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center gap-6 p-8">
+      <CardContent className="flex flex-col items-center justify-center gap-6 p-4 md:p-8">
         {isSolved && !isComplete ? (
             <div className='flex flex-col items-center gap-4 text-green-500'>
                 <CheckCircle className='w-16 h-16' />
@@ -87,7 +87,7 @@ export function PuzzleGame({ puzzles, onGameComplete }: PuzzleGameProps) {
             </div>
         ) : (
             <>
-                <p className="text-4xl font-bold tracking-widest text-center uppercase text-primary">
+                <p className="text-3xl md:text-4xl font-bold tracking-widest text-center uppercase text-primary">
                     {scrambledWord}
                 </p>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
