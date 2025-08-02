@@ -40,6 +40,8 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
   const propsRef = useRef(props);
   propsRef.current = props;
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  // This ref helps us track if the user intentionally stopped listening
+  const userStoppedRef = useRef(false);
 
   // Check for SpeechRecognition support on the client-side after mount.
   useEffect(() => {
@@ -73,14 +75,22 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
     recognition.onend = () => {
       setIsListening(false);
       propsRef.current.onListen?.(false);
+      // This is the key fix for mobile: if the browser stops listening on its own,
+      // and the user didn't manually stop it, restart it.
+      if (isTranscriptMode && !userStoppedRef.current) {
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error("Could not restart recognition service.", e);
+        }
+      }
     };
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      // These errors are not true errors, but rather user actions.
-      // e.g., user clicks mic but doesn't speak, or denies permissions.
       if (event.error !== 'no-speech' && event.error !== 'not-allowed' && event.error !== 'aborted') {
         console.error('Speech recognition error:', event.error);
       }
+      userStoppedRef.current = true; // Treat errors as a manual stop to prevent loops
       setIsListening(false);
       propsRef.current.onListen?.(false);
     };
@@ -89,9 +99,6 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
       let final_transcript = '';
       let interim_transcript = '';
 
-      // This is the key change: we iterate through the *entire* results list
-      // every single time, rebuilding the transcript from scratch.
-      // This prevents any duplication.
       for (let i = 0; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
           final_transcript += event.results[i][0].transcript;
@@ -102,22 +109,21 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
 
       const fullTranscript = (final_transcript + interim_transcript).trim();
 
-      // Handle continuous transcription for form inputs
       if (isTranscriptMode) {
         propsRef.current.onTranscript?.(fullTranscript);
       }
 
-      // Handle single command mode for navigation
       const lastResult = event.results[event.results.length - 1];
       if (isCommandMode && lastResult.isFinal) {
         const command = lastResult[0].transcript.trim();
         propsRef.current.onCommand?.(command);
-        recognition.stop(); // Stop immediately after a command is finalized.
+        recognition.stop();
       }
     };
 
     return () => {
       if (recognitionRef.current) {
+        userStoppedRef.current = true;
         recognitionRef.current.stop();
         recognitionRef.current.onstart = null;
         recognitionRef.current.onresult = null;
@@ -129,8 +135,7 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
 
   const startListening = useCallback(() => {
     if (recognitionRef.current && !isListening) {
-      // Clear previous transcript before starting a new session.
-      // This is critical to prevent old text from reappearing.
+      userStoppedRef.current = false;
       propsRef.current.onTranscript?.('');
       try {
         recognitionRef.current.start();
@@ -142,6 +147,7 @@ export function useSpeechToText(props: UseSpeechToTextProps = {}) {
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current && isListening) {
+      userStoppedRef.current = true;
       try {
         recognitionRef.current.stop();
       } catch (e) {
