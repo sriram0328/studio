@@ -71,7 +71,7 @@ const generateHyperlocalContentFlow = ai.defineFlow(
             name: 'visualPromptGenerator',
             input: { schema: z.object({ story: z.string() }) },
             output: { schema: z.object({ visualPrompt: z.string() })},
-            prompt: `Read the following children's story. Based on the story, create a short, purely visual prompt for an AI image generator. The prompt should describe the main characters and the key scene in a simple, descriptive way. Do not include any text, names, or words from the story itself.
+            prompt: `Read the following children's story. Based on the story, create a short, descriptive, and accurate visual prompt for an AI image generator. The prompt should describe the main characters and the key scene in a simple, visual way suitable for creating a relevant illustration.
             
             Story:
             {{{story}}}
