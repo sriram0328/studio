@@ -16,7 +16,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
+        body: ['Inter', '"Tiro Devanagari Hindi"', '"Tiro Tamil"', '"Tiro Telugu"', 'sans-serif'],
         headline: ['"Space Grotesk"', 'sans-serif'],
       },
       colors: {
