@@ -3,7 +3,7 @@
 /**
  * @fileOverview An AI agent that answers student questions in their local language with analogies.
  *
- * - knowledgeAssistant - A function that answers student questions.
+ * - knowledgeAssistant - a function that answers student questions.
  * - KnowledgeAssistantInput - The input type for the knowledgeAssistant function.
  * - KnowledgeAssistantOutput - The return type for the knowledgeAssistant function.
  */
@@ -30,7 +30,7 @@ const prompt = ai.definePrompt({
   name: 'knowledgeAssistantPrompt',
   input: {schema: KnowledgeAssistantInputSchema},
   output: {schema: KnowledgeAssistantOutputSchema},
-  prompt: `You are Sriha, a friendly and helpful AI co-teacher. You answer questions from students in their local language.  You should always provide a simple answer with an analogy to help the student understand the concept.
+  prompt: `You are Sahayak.AI, a friendly and helpful AI co-teacher. You answer questions from students in their local language.  You should always provide a simple answer with an analogy to help the student understand the concept.
 
 Question: {{{question}}}
 Language: {{{language}}}
