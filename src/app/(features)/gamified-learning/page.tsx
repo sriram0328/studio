@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,7 @@ import { PuzzleGame } from '@/components/games/puzzle-game';
 import type { Puzzle } from '@/components/games/puzzle-game';
 import { MemoryGame } from '@/components/games/memory-game';
 import type { CardItem } from '@/components/games/memory-game';
+import { GeneratingLoader } from '@/components/ui/generating-loader';
 
 type GameType = 'quiz' | 'puzzle' | 'memory';
 type Difficulty = 'beginner' | 'intermediate' | 'advanced';
@@ -153,10 +154,25 @@ export default function GamifiedLearningPage() {
     const [gameKey, setGameKey] = useState(Date.now());
     const [isGameCompleted, setIsGameCompleted] = useState(false);
     const [lastGameScore, setLastGameScore] = useState(0);
+    const [isClient, setIsClient] = useState(false);
 
-    const quizQuestions = useMemo(() => generateQuizQuestions(level), [level, gameKey]);
-    const puzzles = useMemo(() => generatePuzzles(level), [level, gameKey]);
-    const memoryItems = useMemo(() => generateMemoryItems(level), [level, gameKey]);
+    // State to hold client-side generated game data
+    const [quizQuestions, setQuizQuestions] = useState<Question[]>([]);
+    const [puzzles, setPuzzles] = useState<Puzzle[]>([]);
+    const [memoryItems, setMemoryItems] = useState<CardItem[]>([]);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
+    // Generate game data on the client after mount or when level/gameKey changes
+    useEffect(() => {
+        if (isClient) {
+            setQuizQuestions(generateQuizQuestions(level));
+            setPuzzles(generatePuzzles(level));
+            setMemoryItems(generateMemoryItems(level));
+        }
+    }, [level, gameKey, isClient]);
 
     const handleGameComplete = useCallback((gameScore: number) => {
         const newTotalScore = score + gameScore;
@@ -190,6 +206,11 @@ export default function GamifiedLearningPage() {
     };
 
     const renderGame = () => {
+        // Show loader if game data hasn't been generated yet
+        if (!isClient || (activeGame === 'quiz' && quizQuestions.length === 0) || (activeGame === 'puzzle' && puzzles.length === 0) || (activeGame === 'memory' && memoryItems.length === 0)) {
+            return <GeneratingLoader>Preparing your game...</GeneratingLoader>;
+        }
+
         switch (activeGame) {
             case 'quiz':
                 return <QuizGame key={gameKey} questions={quizQuestions} onGameComplete={handleGameComplete} />;
