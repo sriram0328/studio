@@ -1,5 +1,5 @@
 
-# Sriha: Your AI Co-Teacher
+# Sahayak.AI: Your AI Co-Teacher
 
 **Live Demo:** [Link to your deployed app] &nbsp;&nbsp;&nbsp; **Portfolio:** [Link to your portfolio]
 
@@ -7,7 +7,7 @@
 
 ## Project Summary
 
-**Sriha** is a full-stack, AI-powered web application designed to act as a co-teacher, empowering educators by automating and enhancing classroom activities. Accessed through a simple, voice-first interface, Sriha drastically reduces teacher workload by generating hyperlocal teaching content, differentiated learning materials, visual aids, and lesson plans. The project demonstrates the power of modern generative AI (Google's Gemini models) integrated into a responsive and intuitive user experience built with Next.js and React.
+**Sahayak.AI** is a full-stack, AI-powered web application designed to act as a co-teacher, empowering educators by automating and enhancing classroom activities. Accessed through a simple, voice-first interface, Sahayak.AI drastically reduces teacher workload by generating hyperlocal teaching content, differentiated learning materials, visual aids, and lesson plans. The project demonstrates the power of modern generative AI (Google's Gemini models) integrated into a responsive and intuitive user experience built with Next.js and React.
 
 ---
 
@@ -27,7 +27,7 @@ This project showcases a suite of powerful, AI-driven tools:
 
 ## Technology Stack & Architecture
 
-Sriha is built on a modern, robust, and scalable technology stack, demonstrating expertise in full-stack development and AI integration.
+Sahayak.AI is built on a modern, robust, and scalable technology stack, demonstrating expertise in full-stack development and AI integration.
 
 *   **Frontend:**
     *   **Next.js & React:** Utilized the App Router for server-rendered pages, ensuring optimal performance and a fast user experience, especially on low-power devices.
@@ -41,9 +41,16 @@ Sriha is built on a modern, robust, and scalable technology stack, demonstrating
         *   **Gemini Pro Vision:** To analyze the content of uploaded textbook images.
         *   **Gemini Image & Audio Models:** For generating visual aids, illustrations for stories, and text-to-speech functionality.
 
-*   **Platform:**
-    *   **Firebase App Hosting:** Deployed for scalable, secure, and reliable hosting.
+*   **Deployment:**
+    *   This is a standard Next.js application and can be deployed to any modern hosting provider like Vercel, Netlify, or Google Cloud Run.
 
 ---
 
-This project was developed by directing an AI coding partner, focusing on high-level architecture, feature definition, prompt engineering, and code review to build a production-quality application efficiently.
+## Development Process
+
+This project was developed by directing an AI coding partner (Google's Project IDX). This innovative, collaborative approach involved:
+1.  **High-Level Direction:** Defining the project concept, core features, and user experience.
+2.  **Iterative Prompting:** Translating requirements into specific, actionable prompts for the AI to generate code.
+3.  **Real-time Review & Refinement:** Testing the generated features, identifying issues (like bugs, responsiveness problems, or usability gaps), and providing corrective feedback to the AI for immediate iteration.
+
+This methodology demonstrates a modern workflow, focusing human creativity on architecture and user-centric design while leveraging AI for efficient, high-quality code implementation.
