@@ -1,17 +1,16 @@
-
 # Sahayak.AI: Your AI Co-Teacher
 
 **Live Demo:** [Link to your deployed app] &nbsp;&nbsp;&nbsp; **Portfolio:** [Link to your portfolio]
 
 ---
 
-## Project Summary
+## 1. Project Summary
 
 **Sahayak.AI** is a full-stack, AI-powered web application designed to act as a co-teacher, empowering educators by automating and enhancing classroom activities. Accessed through a simple, voice-first interface, Sahayak.AI drastically reduces teacher workload by generating hyperlocal teaching content, differentiated learning materials, visual aids, and lesson plans. The project demonstrates the power of modern generative AI (Google's Gemini models) integrated into a responsive and intuitive user experience built with Next.js and React.
 
 ---
 
-## Key Features
+## 2. Key Features
 
 This project showcases a suite of powerful, AI-driven tools:
 
@@ -25,7 +24,7 @@ This project showcases a suite of powerful, AI-driven tools:
 
 ---
 
-## Technology Stack & Architecture
+## 3. Technology Stack & Architecture
 
 Sahayak.AI is built on a modern, robust, and scalable technology stack, demonstrating expertise in full-stack development and AI integration.
 
@@ -42,11 +41,11 @@ Sahayak.AI is built on a modern, robust, and scalable technology stack, demonstr
         *   **Gemini Image & Audio Models:** For generating visual aids, illustrations for stories, and text-to-speech functionality.
 
 *   **Deployment:**
-    *   This is a standard Next.js application and can be deployed to any modern hosting provider like Vercel, Netlify, or Google Cloud Run.
+    *   This is a standard Next.js application and can be deployed to any modern hosting provider like Vercel or Netlify.
 
 ---
 
-## Development Process
+## 4. Development Process: An AI Collaboration
 
 This project was developed by directing an AI coding partner (Google's Project IDX). This innovative, collaborative approach involved:
 1.  **High-Level Direction:** Defining the project concept, core features, and user experience.
