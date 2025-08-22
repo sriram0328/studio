@@ -47,6 +47,11 @@ function SyllabusFinder() {
 
   const form = useForm<SyllabusFormValues>({
     resolver: zodResolver(syllabusFormSchema),
+    defaultValues: {
+      board: "",
+      className: "",
+      subject: "",
+    },
   });
 
   const onSubmit = async (data: SyllabusFormValues) => {
@@ -148,6 +153,12 @@ function TextbookSearch() {
   
     const form = useForm<SearchFormValues>({
       resolver: zodResolver(searchFormSchema),
+      defaultValues: {
+        board: "",
+        className: "",
+        subject: "",
+        query: "",
+      },
     });
   
     const onSubmit = async (data: SearchFormValues) => {
