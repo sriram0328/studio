@@ -26,7 +26,7 @@ This project showcases a suite of powerful, AI-driven tools:
 
 ## 3. Technology Stack & Architecture
 
-Sahayak.AI is built on a modern, robust, and scalable technology stack, demonstrating expertise in full-stack development and AI integration.
+Sahayak.AI is built on a modern, robust, and scalable technology stack, demonstrating expertise in full-stack development and AI integration. For a detailed diagram and data flow, please see the [**Architecture Overview**](./ARCHITECTURE.md).
 
 *   **Frontend:**
     *   **Next.js & React:** Utilized the App Router for server-rendered pages, ensuring optimal performance and a fast user experience, especially on low-power devices.
@@ -41,7 +41,7 @@ Sahayak.AI is built on a modern, robust, and scalable technology stack, demonstr
         *   **Gemini Image & Audio Models:** For generating visual aids, illustrations for stories, and text-to-speech functionality.
 
 *   **Deployment:**
-    *   This is a standard Next.js application and can be deployed to any modern hosting provider like Vercel or Netlify.
+    *   **Vercel:** The application is hosted on Vercel, which provides a seamless environment for deploying Next.js applications, including serverless functions for the backend logic.
 
 ---
 
