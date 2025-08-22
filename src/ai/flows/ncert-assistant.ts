@@ -1,10 +1,10 @@
 
 'use server';
 /**
- * @fileOverview AI agents for providing NCERT curriculum information.
+ * @fileOverview AI agents for providing curriculum information for various educational boards.
  *
- * - generateNcertSyllabus - Generates the NCERT syllabus for a given class and subject.
- * - searchNcertTextbook - Searches for a topic within a specific NCERT textbook.
+ * - generateSyllabus - Generates the syllabus for a given class, subject, and board.
+ * - searchTexasrtbook - Searches for a topic within a specific textbook for a given board.
  */
 
 import {ai} from '@/ai/genkit';
@@ -14,6 +14,7 @@ import {z} from 'genkit';
 // -----------------------
 
 const SyllabusInputSchema = z.object({
+  board: z.string().describe('The educational board (e.g., "NCERT", "AP SCERT").'),
   className: z.string().describe('The class for the syllabus (e.g., "Class 9").'),
   subject: z.string().describe('The subject for the syllabus (e.g., "Science").'),
 });
@@ -21,25 +22,26 @@ export type SyllabusInput = z.infer<typeof SyllabusInputSchema>;
 
 export type SyllabusOutput = string;
 
-export async function generateNcertSyllabus(input: SyllabusInput): Promise<SyllabusOutput> {
-  return generateNcertSyllabusFlow(input);
+export async function generateSyllabus(input: SyllabusInput): Promise<SyllabusOutput> {
+  return generateSyllabusFlow(input);
 }
 
 const syllabusPrompt = ai.definePrompt({
-    name: 'generateNcertSyllabusPrompt',
+    name: 'generateSyllabusPrompt',
     input: {schema: SyllabusInputSchema},
-    prompt: `You are an expert on the Indian NCERT education system. Your task is to provide the detailed and accurate NCERT syllabus.
+    prompt: `You are an expert on Indian education systems. Your task is to provide the detailed and accurate syllabus for the specified board.
     
-    Generate the NCERT syllabus for:
+    Generate the syllabus for:
+    - Board: {{{board}}}
     - Class: {{{className}}}
     - Subject: {{{subject}}}
     
-    Structure the output clearly using Markdown formatting. Use headings for units and bullet points for topics within each unit. Base your answer only on the official, published NCERT curriculum.`,
+    Structure the output clearly using Markdown formatting. Use headings for units and bullet points for topics within each unit. Base your answer only on the official, published curriculum for the specified board.`,
 });
 
-const generateNcertSyllabusFlow = ai.defineFlow(
+const generateSyllabusFlow = ai.defineFlow(
   {
-    name: 'generateNcertSyllabusFlow',
+    name: 'generateSyllabusFlow',
     inputSchema: SyllabusInputSchema,
     outputSchema: z.string(),
   },
@@ -62,8 +64,9 @@ const generateNcertSyllabusFlow = ai.defineFlow(
 // --------------------
 
 const TextbookSearchInputSchema = z.object({
-  className: z.string().describe('The class of the NCERT textbook (e.g., "Class 10").'),
-  subject: z.string().describe('The subject of the NCERT textbook (e.g., "Social Science").'),
+  board: z.string().describe('The educational board (e.g., "NCERT", "AP SCERT").'),
+  className: z.string().describe('The class of the textbook (e.g., "Class 10").'),
+  subject: z.string().describe('The subject of the textbook (e.g., "Social Science").'),
   query: z.string().describe('The user\'s question or topic to search for (e.g., "What was the Non-Cooperation Movement?").'),
 });
 export type TextbookSearchInput = z.infer<typeof TextbookSearchInputSchema>;
@@ -71,27 +74,28 @@ export type TextbookSearchInput = z.infer<typeof TextbookSearchInputSchema>;
 export type TextbookSearchOutput = string;
 
 export async function searchNcertTextbook(input: TextbookSearchInput): Promise<TextbookSearchOutput> {
-  return searchNcertTextbookFlow(input);
+  return searchTextbookFlow(input);
 }
 
 const textbookSearchPrompt = ai.definePrompt({
-    name: 'searchNcertTextbookPrompt',
+    name: 'searchTextbookPrompt',
     input: {schema: TextbookSearchInputSchema},
-    prompt: `You are an AI assistant with expert knowledge of all official NCERT textbooks. Your role is to answer user questions as if you are looking up the information directly from the specified NCERT textbook. Your answers must be based *only* on the content found within that book.
+    prompt: `You are an AI assistant with expert knowledge of all official textbooks for the specified Indian educational board. Your role is to answer user questions as if you are looking up the information directly from the specified textbook. Your answers must be based *only* on the content found within that book.
 
-    Reference NCERT Textbook:
+    Reference Textbook Board:
+    - Board: {{{board}}}
     - Class: {{{className}}}
     - Subject: {{{subject}}}
     
     User's Query:
     "{{{query}}}"
     
-    Based *only* on the content of the specified NCERT textbook, provide a clear, accurate, and detailed explanation that answers the user's query. The explanation should be easy for a student of that class level to understand. Format the answer using Markdown.`,
+    Based *only* on the content of the specified textbook for the given board, provide a clear, accurate, and detailed explanation that answers the user's query. The explanation should be easy for a student of that class level to understand. Format the answer using Markdown.`,
 });
 
-const searchNcertTextbookFlow = ai.defineFlow(
+const searchTextbookFlow = ai.defineFlow(
   {
-    name: 'searchNcertTextbookFlow',
+    name: 'searchTextbookFlow',
     inputSchema: TextbookSearchInputSchema,
     outputSchema: z.string(),
   },
