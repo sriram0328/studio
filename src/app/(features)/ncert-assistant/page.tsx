@@ -21,16 +21,19 @@ import { Loader2 } from "lucide-react";
 import { GeneratingLoader } from "@/components/ui/generating-loader";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+const boards = ["NCERT", "Andhra Pradesh (SCERT)"];
 const classes = Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`);
-const subjects = ["Mathematics", "Science", "Social Science", "English", "Hindi"];
+const subjects = ["Mathematics", "Science", "Social Science", "English", "Hindi", "Telugu"];
 
 const syllabusFormSchema = z.object({
+  board: z.string({ required_error: "Please select a board." }),
   className: z.string({ required_error: "Please select a class." }),
   subject: z.string({ required_error: "Please select a subject." }),
 });
 type SyllabusFormValues = z.infer<typeof syllabusFormSchema>;
 
 const searchFormSchema = z.object({
+  board: z.string({ required_error: "Please select a board." }),
   className: z.string({ required_error: "Please select a class." }),
   subject: z.string({ required_error: "Please select a subject." }),
   query: z.string().min(5, "Search query must be at least 5 characters long."),
@@ -44,6 +47,9 @@ function SyllabusFinder() {
 
   const form = useForm<SyllabusFormValues>({
     resolver: zodResolver(syllabusFormSchema),
+    defaultValues: {
+      board: "NCERT",
+    }
   });
 
   const onSubmit = async (data: SyllabusFormValues) => {
@@ -66,9 +72,23 @@ function SyllabusFinder() {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
               <CardTitle className="font-headline">Syllabus Finder</CardTitle>
-              <CardDescription>Select a class and subject to get the NCERT syllabus.</CardDescription>
+              <CardDescription>Select a board, class, and subject to get the syllabus.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="board"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Board</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select a board" /></SelectTrigger></FormControl>
+                      <SelectContent>{boards.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="className"
@@ -131,6 +151,9 @@ function TextbookSearch() {
   
     const form = useForm<SearchFormValues>({
       resolver: zodResolver(searchFormSchema),
+       defaultValues: {
+        board: "NCERT",
+      }
     });
   
     const onSubmit = async (data: SearchFormValues) => {
@@ -156,6 +179,20 @@ function TextbookSearch() {
                 <CardDescription>Ask a question or enter a topic to search within a textbook.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                 <FormField
+                    control={form.control}
+                    name="board"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Board</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Select a board" /></SelectTrigger></FormControl>
+                        <SelectContent>{boards.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
                 <FormField
                     control={form.control}
                     name="className"
