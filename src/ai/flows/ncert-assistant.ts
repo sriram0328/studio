@@ -1,10 +1,10 @@
 
 'use server';
 /**
- * @fileOverview AI agents for providing curriculum information for different educational boards.
+ * @fileOverview AI agents for providing NCERT curriculum information.
  *
- * - generateNcertSyllabus - Generates the syllabus for a given class, subject, and board.
- * - searchNcertTextbook - Searches for a topic within a specific textbook for a given board.
+ * - generateNcertSyllabus - Generates the NCERT syllabus for a given class and subject.
+ * - searchNcertTextbook - Searches for a topic within a specific NCERT textbook.
  */
 
 import {ai} from '@/ai/genkit';
@@ -14,7 +14,6 @@ import {z} from 'genkit';
 // -----------------------
 
 const SyllabusInputSchema = z.object({
-  board: z.string().describe('The educational board (e.g., "NCERT", "Andhra Pradesh (SCERT)").'),
   className: z.string().describe('The class for the syllabus (e.g., "Class 9").'),
   subject: z.string().describe('The subject for the syllabus (e.g., "Science").'),
 });
@@ -29,14 +28,13 @@ export async function generateNcertSyllabus(input: SyllabusInput): Promise<Sylla
 const syllabusPrompt = ai.definePrompt({
     name: 'generateNcertSyllabusPrompt',
     input: {schema: SyllabusInputSchema},
-    prompt: `You are an expert on the Indian education system. Your task is to provide a detailed and accurate syllabus for the specified educational board.
+    prompt: `You are an expert on the Indian NCERT education system. Your task is to provide the detailed and accurate NCERT syllabus.
     
-    Generate the syllabus for:
-    - Board: {{{board}}}
+    Generate the NCERT syllabus for:
     - Class: {{{className}}}
     - Subject: {{{subject}}}
     
-    Structure the output clearly using Markdown formatting. Use headings for units and bullet points for topics within each unit.`,
+    Structure the output clearly using Markdown formatting. Use headings for units and bullet points for topics within each unit. Base your answer only on the official, published NCERT curriculum.`,
 });
 
 const generateNcertSyllabusFlow = ai.defineFlow(
@@ -64,9 +62,8 @@ const generateNcertSyllabusFlow = ai.defineFlow(
 // --------------------
 
 const TextbookSearchInputSchema = z.object({
-  board: z.string().describe('The educational board (e.g., "NCERT", "Andhra Pradesh (SCERT)").'),
-  className: z.string().describe('The class of the textbook (e.g., "Class 10").'),
-  subject: z.string().describe('The subject of the textbook (e.g., "Social Science").'),
+  className: z.string().describe('The class of the NCERT textbook (e.g., "Class 10").'),
+  subject: z.string().describe('The subject of the NCERT textbook (e.g., "Social Science").'),
   query: z.string().describe('The user\'s question or topic to search for (e.g., "What was the Non-Cooperation Movement?").'),
 });
 export type TextbookSearchInput = z.infer<typeof TextbookSearchInputSchema>;
@@ -80,17 +77,16 @@ export async function searchNcertTextbook(input: TextbookSearchInput): Promise<T
 const textbookSearchPrompt = ai.definePrompt({
     name: 'searchNcertTextbookPrompt',
     input: {schema: TextbookSearchInputSchema},
-    prompt: `You are an AI assistant with expert knowledge of all Indian textbooks for various boards. Your role is to answer user questions as if you are looking up the information directly from the specified textbook.
+    prompt: `You are an AI assistant with expert knowledge of all official NCERT textbooks. Your role is to answer user questions as if you are looking up the information directly from the specified NCERT textbook. Your answers must be based *only* on the content found within that book.
 
-    Reference Textbook:
-    - Board: {{{board}}}
+    Reference NCERT Textbook:
     - Class: {{{className}}}
     - Subject: {{{subject}}}
     
     User's Query:
     "{{{query}}}"
     
-    Based on the content of the specified textbook for that board, provide a clear, accurate, and detailed explanation that answers the user's query. The explanation should be easy for a student of that class level to understand. Format the answer using Markdown.`,
+    Based *only* on the content of the specified NCERT textbook, provide a clear, accurate, and detailed explanation that answers the user's query. The explanation should be easy for a student of that class level to understand. Format the answer using Markdown.`,
 });
 
 const searchNcertTextbookFlow = ai.defineFlow(
