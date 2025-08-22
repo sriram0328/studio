@@ -19,6 +19,7 @@ import {
   Sparkles,
   Drama,
   Search,
+  BookOpenCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +47,7 @@ const menuItems = [
   { href: "/lesson-planner", label: "Lesson Planner", icon: ListTodo },
   { href: "/role-play-script", label: "Role-Play Scripts", icon: Drama },
   { href: "/gamified-learning", label: "Learning Games", icon: Puzzle },
+  { href: "/ncert-assistant", label: "NCERT Assistant", icon: BookOpenCheck },
 ];
 
 const featureRoutes: { [key: string]: string } = {
@@ -66,6 +68,9 @@ const featureRoutes: { [key: string]: string } = {
   script: "/role-play-script",
   "learning games": "/gamified-learning",
   games: "/gamified-learning",
+  "ncert assistant": "/ncert-assistant",
+  ncert: "/ncert-assistant",
+  syllabus: "/ncert-assistant",
 };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

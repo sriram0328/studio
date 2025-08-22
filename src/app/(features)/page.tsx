@@ -13,6 +13,7 @@ import {
   Hourglass,
   Drama,
   Search,
+  BookOpenCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -80,6 +81,13 @@ const features = [
     href: '/gamified-learning',
     icon: <Puzzle className="w-8 h-8 text-primary" />,
     cta: 'Play Games',
+  },
+   {
+    title: 'NCERT Assistant',
+    description: 'Find NCERT syllabuses and search textbook content.',
+    href: '/ncert-assistant',
+    icon: <BookOpenCheck className="w-8 h-8 text-primary" />,
+    cta: 'Open Assistant',
   },
 ];
 
